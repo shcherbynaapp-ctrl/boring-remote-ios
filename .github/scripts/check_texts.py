@@ -17,7 +17,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 BRANDS = {"android", "google", "xiaomi", "mi", "mibox", "sony", "tcl", "philips", "hisense", "samsung", "lg",
           "roku", "fire", "firetv", "chromecast", "nvidia", "shield", "youtube", "netflix", "apple", "amazon",
           "安卓", "谷歌", "гугл", "андроид", "андроїд", "アンドロイド", "안드로이드", "구글"}
-OLD = re.compile(r"mi remote|neonix|xiaomi-tv-remote", re.I)
+OLD = re.compile(r"mi remote|neonix|xiaomi-tv-remote|universal tv remote|uniremote|android-tv-remote-ios|not boring", re.I)
 
 
 def words(text):

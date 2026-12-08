@@ -16,7 +16,7 @@ struct SettingsView: View {
 
     @State private var appeared = false
 
-    private static let site = "https://shcherbynaapp-ctrl.github.io/android-tv-remote-ios"
+    private static let site = "https://shcherbynaapp-ctrl.github.io/boring-remote-ios"
 
     var body: some View {
         ZStack {
@@ -175,7 +175,7 @@ struct SettingsView: View {
                 .font(.system(size: 26, weight: .medium))
                 .foregroundStyle(LinearGradient(colors: [Neon.cyan, Neon.magenta], startPoint: .top, endPoint: .bottom))
                 .shadow(color: Neon.cyan.opacity(0.6), radius: 8)
-            Text("Universal TV Remote: Smart")
+            Text("Boring Remote")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Neon.ink)
             Text(String(format: L("Версия %@ (%@)"), version, build))
