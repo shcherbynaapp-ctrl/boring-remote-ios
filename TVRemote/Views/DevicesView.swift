@@ -37,6 +37,12 @@ struct DevicesView: View {
                     RadarView(active: discovery.isSearching)
                         .frame(height: 190)
                         .frame(maxWidth: .infinity)
+                        .overlay(alignment: .topTrailing) {
+                            // Nobody here yet: a spider has woven a web in the corner.
+                            if discovery.devices.isEmpty && model.savedTVs.isEmpty {
+                                SpiderWeb().offset(x: 18, y: -10).transition(.opacity)
+                            }
+                        }
 
                     if let error = discovery.errorText ?? errorText {
                         Text(error)

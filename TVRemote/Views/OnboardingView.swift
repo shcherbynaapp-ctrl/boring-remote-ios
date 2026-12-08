@@ -8,11 +8,23 @@ struct OnboardingView: View {
         (L("Пульт для вашего ТВ"), L("Управляйте телевизором с iPhone: кнопки, тачпад, клавиатура и любимые приложения.")),
         (L("Одна Wi-Fi сеть"), L("Телефон и телевизор должны быть подключены к одному роутеру. Разрешите доступ к локальной сети, когда iPhone спросит.")),
         (L("Сопряжение один раз"), L("На экране ТВ появится код из 6 символов. Введите его в приложении, и больше это не понадобится.")),
-        (L("Неоновый пульт"), L("Стрелки, OK, назад, домой, громкость и каналы. Удерживайте громкость, чтобы менять её быстро.")),
+        (L("Пульт с характером"), L("Крутите ручки и жмите кнопки. Рычаг скукометра вверху меняет тему. Только не нажимайте Mute десять раз подряд.")),
         (L("Тачпад"), L("Свайпайте, чтобы двигаться по меню, тапните для OK. Ползунок чувствительности подстроит скорость под вас.")),
         (L("Клавиатура и приложения"), L("Откройте поиск на ТВ, напишите текст на телефоне и отправьте. Любимые приложения запускаются одним касанием.")),
         (L("Громкость кнопками iPhone"), L("Боковые кнопки телефона меняют громкость телевизора, пока пульт открыт. Это можно выключить в настройках.")),
         (L("Всё под себя"), L("Шестерёнка вверху открывает настройки: вибрация, тачпад, цвет неона и повтор этого обучения."))
+    ]
+
+    /// Comments of the grumpy old remote, one per page.
+    private let grumbles = [
+        L("В моё время пульт был один, и тот под диваном."),
+        L("Wi-Fi… Раньше был провод, и всё работало."),
+        L("Код? Раньше просто стучали по телевизору."),
+        L("Рычаг дёргайте аккуратно. Я старый."),
+        L("Тачпад? Мы в детстве гладили только кота."),
+        L("Печатать на телевизоре… Дожили."),
+        L("Громкость кнопками телефона? Баловство."),
+        L("В моё время было две кнопки. И обе не работали.")
     ]
 
     var body: some View {
@@ -47,7 +59,8 @@ struct OnboardingView: View {
 
                 TabView(selection: $page) {
                     ForEach(pages.indices, id: \.self) { i in
-                        OnboardingPage(index: i, active: page == i, title: pages[i].title, text: pages[i].text)
+                        OnboardingPage(index: i, active: page == i, title: pages[i].title, text: pages[i].text,
+                                       grumble: grumbles[i])
                             .tag(i)
                     }
                 }
@@ -104,6 +117,7 @@ private struct OnboardingPage: View {
     let active: Bool
     let title: String
     let text: String
+    let grumble: String
 
     var body: some View {
         VStack(spacing: 22) {
@@ -134,6 +148,8 @@ private struct OnboardingPage: View {
                     .foregroundStyle(Neon.muted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                GrumpyTip(text: grumble)
+                    .padding(.top, 2)
             }
             .padding(.horizontal, 28)
             .offset(y: active ? 0 : 24)
@@ -147,9 +163,9 @@ private struct OnboardingPage: View {
     @ViewBuilder private var illustration: some View {
         switch index {
         case 0: LogoIllustration()
-        case 1: WifiIllustration()
+        case 1: PokeTVScene().frame(width: 300, height: 220)
         case 2: CodeIllustration()
-        case 3: PadIllustration()
+        case 3: LeverIllustration()
         case 4: SwipeIllustration()
         case 5: AppsIllustration()
         case 6: VolumeIllustration()
@@ -185,54 +201,14 @@ private struct LogoIllustration: View {
     }
 }
 
-private struct WifiIllustration: View {
-    var body: some View {
-        TimelineView(.animation) { ctx in
-            let t = ctx.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 0) {
-                Image(systemName: "iphone")
-                    .font(.system(size: 64, weight: .light))
-                    .foregroundStyle(Neon.ink)
-                ZStack {
-                    ForEach(0..<5, id: \.self) { i in
-                        let p = (t * 0.8 + Double(i) / 5).truncatingRemainder(dividingBy: 1)
-                        Circle()
-                            .fill(Neon.cyan)
-                            .frame(width: 8, height: 8)
-                            .shadow(color: Neon.cyan, radius: 6)
-                            .offset(x: -60 + p * 120, y: -18 * sin(p * .pi))
-                            .opacity(sin(p * .pi))
-                    }
-                    Image(systemName: "wifi")
-                        .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(Neon.violet)
-                        .shadow(color: Neon.violet, radius: 10)
-                        .offset(y: 40)
-                }
-                .frame(width: 140)
-                Image(systemName: "tv")
-                    .font(.system(size: 70, weight: .light))
-                    .foregroundStyle(Neon.ink)
-            }
-        }
-    }
-}
-
 private struct CodeIllustration: View {
     private let code = Array("7A3F1C")
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.45)) { ctx in
             let step = Int(ctx.date.timeIntervalSinceReferenceDate / 0.45) % 10
-            VStack(spacing: 24) {
-                Text("7A3F1C")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .tracking(6)
-                    .foregroundStyle(.white)
-                    .shadow(color: Neon.violet, radius: 16)
-                    .padding(.horizontal, 26)
-                    .padding(.vertical, 18)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.black.opacity(0.5)))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Neon.violet.opacity(0.5)))
+            VStack(spacing: 14) {
+                // The boy squints through binoculars: "What does it say?.."
+                BinocularsScene().frame(width: 300, height: 140)
                 HStack(spacing: 8) {
                     ForEach(0..<6, id: \.self) { i in
                         let filled = i < min(step, 6)
@@ -248,7 +224,7 @@ private struct CodeIllustration: View {
                     }
                 }
                 Image(systemName: step >= 7 ? "checkmark.seal.fill" : "lock.fill")
-                    .font(.system(size: 30))
+                    .font(.system(size: 26))
                     .foregroundStyle(step >= 7 ? Neon.cyan : Neon.muted)
                     .shadow(color: step >= 7 ? Neon.cyan : .clear, radius: 10)
                     .contentTransition(.symbolEffect(.replace))
@@ -257,35 +233,54 @@ private struct CodeIllustration: View {
     }
 }
 
-private struct PadIllustration: View {
+/// The boredom meter: the lever is pulled, the needle swings and the skin changes.
+private struct LeverIllustration: View {
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
-            let lit = Int(ctx.date.timeIntervalSinceReferenceDate / 0.5) % 5
-            ZStack {
-                Circle()
-                    .strokeBorder(AngularGradient(colors: [Neon.cyan, Neon.violet, Neon.magenta, Neon.cyan], center: .center), lineWidth: 2)
-                    .frame(width: 220, height: 220)
-                    .shadow(color: Neon.violet.opacity(0.6), radius: 20)
-                ForEach(0..<4, id: \.self) { i in
-                    let angles: [Double] = [-90, 0, 90, 180]
-                    let icons = ["chevron.up", "chevron.right", "chevron.down", "chevron.left"]
-                    Image(systemName: icons[i])
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(lit == i ? Neon.cyan : Neon.ink.opacity(0.6))
-                        .shadow(color: lit == i ? Neon.cyan : .clear, radius: 10)
-                        .scaleEffect(lit == i ? 1.35 : 1)
-                        .offset(x: 75 * cos(angles[i] * .pi / 180), y: 75 * sin(angles[i] * .pi / 180))
-                        .animation(.spring(response: 0.25, dampingFraction: 0.5), value: lit)
+        TimelineView(.periodic(from: .now, by: 1.6)) { ctx in
+            let step = Int(ctx.date.timeIntervalSinceReferenceDate / 1.6) % SkinID.allCases.count
+            let skin = SkinID.allCases[step]
+            VStack(spacing: 18) {
+                ZStack(alignment: .bottom) {
+                    Circle()
+                        .trim(from: 0.5, to: 1)
+                        .stroke(AngularGradient(colors: [Color.green, Color.yellow, Color.red], center: .center,
+                                                startAngle: .degrees(180), endAngle: .degrees(360)),
+                                style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                        .frame(width: 200, height: 200)
+                        .offset(y: 100)
+                    Capsule()
+                        .fill(Neon.ink)
+                        .frame(width: 5, height: 86)
+                        .rotationEffect(.degrees(-80 + 160 * skin.meterLevel), anchor: .bottom)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.35), value: step)
+                    Circle().fill(Neon.ink).frame(width: 18, height: 18).offset(y: 9)
                 }
-                Text("OK")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(Neon.cyan)
-                    .frame(width: 86, height: 86)
-                    .background(Circle().fill(Color(red: 0.07, green: 0.09, blue: 0.16)))
-                    .overlay(Circle().stroke(Neon.cyan.opacity(0.5)))
-                    .shadow(color: Neon.cyan.opacity(lit == 4 ? 0.9 : 0.3), radius: lit == 4 ? 26 : 10)
-                    .scaleEffect(lit == 4 ? 0.9 : 1)
-                    .animation(.spring(response: 0.3, dampingFraction: 0.5), value: lit)
+                .frame(width: 220, height: 110)
+                .overlay(alignment: .trailing) {
+                    ZStack(alignment: .top) {
+                        Capsule().fill(Color.black.opacity(0.55)).frame(width: 10, height: 70)
+                        Circle()
+                            .fill(RadialGradient(colors: [Color(red: 1, green: 0.5, blue: 0.4), Color(red: 0.7, green: 0.08, blue: 0.05)],
+                                                 center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 16))
+                            .frame(width: 28, height: 28)
+                            .offset(y: -6)
+                    }
+                    .offset(x: 40)
+                }
+                VStack(spacing: 4) {
+                    Text(skin.title)
+                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Neon.ink)
+                    Text(skin.boredom)
+                        .font(.system(size: 15, weight: .medium, design: .serif))
+                        .italic()
+                        .foregroundStyle(Neon.muted)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 260)
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.3), value: step)
             }
         }
     }

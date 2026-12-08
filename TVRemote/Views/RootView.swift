@@ -78,6 +78,12 @@ struct RootView: View {
                     .opacity(model.isConnected ? 1 : 0.35)
                     .blur(radius: model.isConnected ? 0 : 2)
                     .animation(.easeInOut(duration: 0.3), value: model.isConnected)
+                    .overlay(alignment: .topTrailing) {
+                        // No TV yet: a spider has had time to weave a web in the corner.
+                        if model.current == nil {
+                            SpiderWeb().offset(x: wide ? 20 : 8, y: -6).transition(.opacity)
+                        }
+                    }
                     TabBar(selection: $tab, forward: $forward, tabs: wide ? [.touchpad, .more] : RemoteTab.allCases)
                         .frame(maxWidth: wide ? 420 : .infinity)
                 }
@@ -245,7 +251,8 @@ struct HeaderView: View {
                 }
             }
             .buttonStyle(.plain)
-            Spacer()
+            Spacer(minLength: 4)
+            BoredomLever()
             Button {
                 Haptics.tap(enabled: model.hapticsOn)
                 withAnimation(.spring(response: 0.6, dampingFraction: 0.6)) { gearTurn += 120 }
@@ -295,26 +302,18 @@ struct HeaderView: View {
 
 struct ConnectionOverlay: View {
     @EnvironmentObject var model: AppModel
-    @State private var spin = false
 
     var body: some View {
         VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .trim(from: 0, to: 0.7)
-                    .stroke(AngularGradient(colors: [Neon.cyan, Neon.violet, Neon.magenta, Neon.cyan], center: .center),
-                            style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                    .frame(width: 66, height: 66)
-                    .rotationEffect(.degrees(spin ? 360 : 0))
-                    .opacity(isBusy ? 1 : 0)
-                Image(systemName: isBusy ? "tv" : "wifi.exclamationmark")
-                    .font(.system(size: 26, weight: .medium))
-                    .foregroundStyle(Neon.cyan)
-                    .shadow(color: Neon.cyan, radius: 8)
+            // While we look for the TV the boy pokes it with a stick; if it can't be found he sits down sadly.
+            Group {
+                if isBusy {
+                    PokeTVScene().frame(width: 210, height: 119)
+                } else {
+                    SadBoyScene().frame(width: 190, height: 112)
+                }
             }
-            .onAppear {
-                withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) { spin = true }
-            }
+            .transition(.opacity)
             Text(title)
                 .font(.system(size: 20, weight: .semibold, design: .rounded))
                 .foregroundStyle(Neon.ink)
@@ -322,6 +321,14 @@ struct ConnectionOverlay: View {
                 .font(.system(size: 15))
                 .foregroundStyle(Neon.muted)
                 .multilineTextAlignment(.center)
+            if let joke {
+                Text(joke)
+                    .font(.system(size: 14, weight: .medium, design: .serif))
+                    .italic()
+                    .foregroundStyle(Neon.ink.opacity(0.8))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !isBusy {
                 HStack(spacing: 10) {
                     Button(L("Повторить")) { model.connect() }
@@ -346,6 +353,14 @@ struct ConnectionOverlay: View {
 
     private var isBusy: Bool {
         model.connection == .connecting || model.connection == .pairing
+    }
+
+    private var joke: String? {
+        switch model.connection {
+        case .connecting: return L("Тычу палкой в телевизор…")
+        case .failed: return L("Может, телевизор спит? Проверьте Wi-Fi.")
+        default: return nil
+        }
     }
 
     private var title: String {

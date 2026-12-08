@@ -137,6 +137,13 @@ struct SettingsView: View {
                 SegmentedPicker(options: SkinID.allCases.map { ($0.rawValue, $0.title) }, selection: $skin)
                     .padding(.leading, 46)
                     .onChange(of: skin) { _ in FeedbackEngine.shared.play(.toggle) }
+                Text((SkinID(rawValue: skin) ?? SkinStore.defaultSkin).boredom)
+                    .font(.system(size: 13, weight: .medium, design: .serif))
+                    .italic()
+                    .foregroundStyle(Neon.muted)
+                    .padding(.leading, 46)
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.25), value: skin)
             }
             RowDivider()
             VStack(alignment: .leading, spacing: 12) {

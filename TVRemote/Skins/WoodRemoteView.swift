@@ -4,9 +4,16 @@ import SwiftUI
 /// a power lever, brass knobs for volume and channels, a cream D-pad and
 /// mechanical buttons.
 struct WoodRemoteView: View {
+    /// The winter version: snow on the board and knobs, holiday lights and snowfall.
+    var snowy = false
     @EnvironmentObject var model: AppModel
     @Environment(\.compactLayout) private var compact
+    @ObservedObject private var antics = RemoteAntics.shared
     @State private var glow = 0.0
+    /// Hits of the volume knob against its top stop in a row; the third one pops a spring out.
+    @State private var stopHits: [Date] = []
+    @State private var spring: UUID?
+    @State private var trembling = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -23,12 +30,22 @@ struct WoodRemoteView: View {
         VStack(spacing: compact ? 12 : 18) {
             HStack(alignment: .center, spacing: 14) {
                 DialScale(fraction: volumeFraction, glow: glow,
-                          caption: model.muted ? "—" : "\(model.volume)")
+                          caption: antics.fact ?? (model.muted ? "—" : "\(model.volume)"),
+                          isOn: model.isOn, trembling: trembling)
+                    .overlay(alignment: .top) {
+                        if snowy { SnowCap().fill(WoodSkin.snow).frame(height: 9).padding(.horizontal, 6).offset(y: -4) }
+                    }
                 ToggleSwitch(isOn: model.isOn, label: L("Питание")) { send(.power, feedback: false) }
             }
 
             HStack(alignment: .top, spacing: 0) {
                 knob(title: L("Громкость"), value: model.muted ? "—" : "\(model.volume)") { volumeStep($0) }
+                    .overlay {
+                        if let spring {
+                            FlyingSpring().id(spring).allowsHitTesting(false)
+                        }
+                    }
+                    .zIndex(2)
                     .frame(maxWidth: .infinity)
                 knob(title: L("Каналы"), value: nil) { direction in
                     FeedbackEngine.shared.play(.detent)
@@ -48,6 +65,19 @@ struct WoodRemoteView: View {
         }
         .padding(compact ? 16 : 20)
         .background(WoodGrain())
+        .overlay(alignment: .top) {
+            if snowy {
+                VStack(spacing: 0) {
+                    SnowCap().fill(WoodSkin.snow).frame(height: 16)
+                    Garland().padding(.horizontal, 18).offset(y: -6)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+        .overlay {
+            if snowy && !Motion.reduced { Snowfall().allowsHitTesting(false).accessibilityHidden(true) }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 34, style: .continuous)
             .stroke(LinearGradient(colors: [WoodSkin.brassLight.opacity(0.7), WoodSkin.brassDark.opacity(0.7)],
@@ -58,6 +88,14 @@ struct WoodRemoteView: View {
     private func knob(title: String, value: String?, onStep: @escaping (Int) -> Void) -> some View {
         VStack(spacing: 8) {
             RotaryKnob(label: title, value: value, size: compact ? 92 : 112, onStep: onStep)
+                .overlay(alignment: .top) {
+                    if snowy {
+                        SnowCap().fill(WoodSkin.snow)
+                            .frame(width: (compact ? 92 : 112) * 0.55, height: 12)
+                            .offset(y: 2)
+                            .allowsHitTesting(false)
+                    }
+                }
             Text(title.uppercased(with: appLocale))
                 .font(.system(size: 11, weight: .heavy, design: .serif))
                 .tracking(1.2)
@@ -79,10 +117,29 @@ struct WoodRemoteView: View {
         let atBottom = model.volume <= 0 && model.connection == .connected
         if (direction > 0 && atTop) || (direction < 0 && atBottom) {
             FeedbackEngine.shared.play(.stop)
+            if direction > 0 { hitTopStop() }
             return
         }
+        stopHits = []
         FeedbackEngine.shared.play(.detent)
         send(direction > 0 ? .volumeUp : .volumeDown, feedback: false)
+    }
+
+    /// Keep turning past the maximum and the needle shakes; the third hit pops a spring out.
+    private func hitTopStop() {
+        let now = Date()
+        stopHits = stopHits.filter { now.timeIntervalSince($0) < 2 } + [now]
+        if !Motion.reduced {
+            trembling = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { trembling = false }
+        }
+        guard stopHits.count >= 3 else { return }
+        stopHits = []
+        FeedbackEngine.shared.play(.boing)
+        guard !Motion.reduced else { return }
+        let id = UUID()
+        spring = id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { if spring == id { spring = nil } }
     }
 
     private func send(_ key: TVKey, feedback: Bool) {

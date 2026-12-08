@@ -160,6 +160,9 @@ private struct MechanicalButton: View {
     let width: CGFloat?
     let height: CGFloat
     let cornerRadius: CGFloat
+    /// Held for too long: the button sweats and complains.
+    @State private var tired = false
+    @State private var tiring: DispatchWorkItem?
 
     var body: some View {
         let pressed = configuration.isPressed
@@ -175,9 +178,78 @@ private struct MechanicalButton: View {
             .background(shape.fill(shade).offset(y: 5))
             .shadow(color: .black.opacity(pressed ? 0.2 : 0.4), radius: pressed ? 2 : 5, y: pressed ? 2 : 5)
             .animation(.spring(response: 0.14, dampingFraction: 0.65), value: pressed)
-            .onChange(of: pressed) { isPressed in
-                if isPressed { FeedbackEngine.shared.play(.button) }
+            .overlay(alignment: .topTrailing) {
+                if tired {
+                    SweatDrops().offset(x: 4, y: -6).transition(.opacity)
+                }
             }
+            .overlay(alignment: .top) {
+                if tired {
+                    TiredBubble()
+                        .fixedSize()
+                        .offset(y: -34)
+                        .transition(.scale(scale: 0.5, anchor: .bottom).combined(with: .opacity))
+                }
+            }
+            .zIndex(tired ? 5 : 0)
+            .onChange(of: pressed) { isPressed in
+                if isPressed {
+                    FeedbackEngine.shared.play(.button)
+                    let work = DispatchWorkItem {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { tired = true }
+                        FeedbackEngine.shared.play(.stop)
+                    }
+                    tiring = work
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.2, execute: work)
+                } else {
+                    tiring?.cancel()
+                    tiring = nil
+                    if tired {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                            withAnimation(.easeOut(duration: 0.3)) { tired = false }
+                        }
+                    }
+                }
+            }
+    }
+}
+
+/// Little drops of sweat on a button that has been held for too long.
+private struct SweatDrops: View {
+    @State private var drip = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 3) {
+            drop.offset(y: drip ? 6 : 0)
+            drop.scaleEffect(0.7).offset(y: drip ? 2 : 8)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            withAnimation(.easeIn(duration: 0.5).repeatForever(autoreverses: false)) { drip = true }
+        }
+    }
+
+    private var drop: some View {
+        Image(systemName: "drop.fill")
+            .font(.system(size: 11))
+            .foregroundStyle(Color(red: 0.55, green: 0.85, blue: 1))
+    }
+}
+
+/// "That's enough…" said by a tired button.
+private struct TiredBubble: View {
+    var body: some View {
+        Text(L("Ну хватит…"))
+            .font(.system(size: 12, weight: .heavy, design: .rounded))
+            .foregroundStyle(WoodSkin.ink)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Color.white))
+            .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -187,11 +259,17 @@ struct ToggleSwitch: View {
     let isOn: Bool
     let label: String
     let action: () -> Void
+    @State private var sparks: UUID?
 
     var body: some View {
         Button {
             FeedbackEngine.shared.play(.toggle)
             action()
+            guard !Motion.reduced else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { FeedbackEngine.shared.play(.spark) }
+            let id = UUID()
+            sparks = id
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { if sparks == id { sparks = nil } }
         } label: {
             ZStack {
                 Capsule()
@@ -213,6 +291,9 @@ struct ToggleSwitch: View {
             }
             .frame(width: 44, height: 104)
             .contentShape(Rectangle())
+            .overlay {
+                if let sparks { SparkBurst().id(sparks).allowsHitTesting(false) }
+            }
             .animation(.spring(response: 0.22, dampingFraction: 0.55), value: isOn)
         }
         .buttonStyle(.plain)
@@ -228,6 +309,11 @@ struct DialScale: View {
     let fraction: Double
     var glow: Double = 0
     var caption: String = ""
+    /// Off: the lamp goes out like an old picture tube, shrinking to a dot.
+    var isOn = true
+    /// The needle shakes when the volume knob is forced past its maximum.
+    var trembling = false
+    @State private var tubeChange: (date: Date, on: Bool)?
 
     var body: some View {
         GeometryReader { geo in
@@ -237,7 +323,8 @@ struct DialScale: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(RadialGradient(colors: [WoodSkin.lamp, WoodSkin.lampDim], center: .center,
                                          startRadius: 0, endRadius: geo.size.width * 0.6))
-                    .brightness(glow * 0.12)
+                    .brightness(glow * 0.12 - (isOn ? 0 : 0.45))
+                    .animation(.easeInOut(duration: 0.35), value: isOn)
                 HStack(spacing: 0) {
                     ForEach(0..<21, id: \.self) { i in
                         Rectangle()
@@ -251,18 +338,70 @@ struct DialScale: View {
                 Text(caption)
                     .font(.system(size: 11, weight: .bold, design: .serif))
                     .foregroundStyle(WoodSkin.ink.opacity(0.75))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 8)
-                Rectangle()
-                    .fill(WoodSkin.needle)
-                    .frame(width: 3, height: geo.size.height - 12)
-                    .offset(x: inset + travel * min(1, max(0, fraction)) - 1.5, y: 6)
-                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: fraction)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, maxHeight: 34, alignment: .bottom)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 6)
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.3), value: caption)
+                TimelineView(.animation(paused: !trembling)) { timeline in
+                    let shake = trembling ? 2.5 * sin(timeline.date.timeIntervalSinceReferenceDate * 80) : 0
+                    Rectangle()
+                        .fill(WoodSkin.needle)
+                        .frame(width: 3, height: geo.size.height - 12)
+                        .offset(x: inset + travel * min(1, max(0, fraction)) - 1.5 + CGFloat(shake), y: 6)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: fraction)
+                }
+                if let tubeChange {
+                    PictureTube(start: tubeChange.date, turningOn: tubeChange.on)
+                        .id(tubeChange.date)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .onChange(of: isOn) { on in
+            guard !Motion.reduced else { return }
+            let change = (date: Date(), on: on)
+            tubeChange = change
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                if tubeChange?.date == change.date { tubeChange = nil }
             }
         }
         .frame(height: 70)
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(WoodSkin.brass, lineWidth: 3))
         .shadow(color: WoodSkin.lamp.opacity(0.35 + glow * 0.4), radius: 10 + glow * 8)
         .accessibilityHidden(true)
+    }
+}
+
+/// An old picture tube switching off (the picture collapses to a line, then a dot)
+/// or on (the reverse), drawn over the radio scale.
+private struct PictureTube: View {
+    let start: Date
+    let turningOn: Bool
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let raw = min(1, timeline.date.timeIntervalSince(start) / 0.55)
+            let p = turningOn ? 1 - raw : raw
+            let lineAlpha: Double = raw >= 1 ? 0 : (turningOn ? 1 - raw * 0.9 : 1)
+            GeometryReader { geo in
+                let height = p < 0.5 ? geo.size.height * (1 - p * 1.94) : 2.5
+                let width = p < 0.5 ? geo.size.width : max(3, geo.size.width * (1 - (p - 0.5) * 2.1))
+                ZStack {
+                    Color.black.opacity(0.55 * p)
+                    Capsule()
+                        .fill(Color.white)
+                        .frame(width: width, height: height)
+                        .shadow(color: .white, radius: 6)
+                        .opacity(lineAlpha)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+            }
+        }
+        .allowsHitTesting(false)
     }
 }

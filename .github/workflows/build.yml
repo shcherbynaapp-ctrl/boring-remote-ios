@@ -34,3 +34,82 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
           grep -E "error:|warning: .*TVRemote/|BUILD (SUCCEEDED|FAILED)" build.log | head -100 || true
           grep -q "BUILD SUCCEEDED" build.log
+
+  # Screens of the new jokes and themes on the smallest supported iPhone (SE, 375x667 pt),
+  # so we can see that nothing pushes the layout out of the screen. They are pushed to the
+  # "ui-previews" branch (not to the PR). This job never blocks a PR.
+  preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+
+      - name: Create iPhone SE simulator
+        run: |
+          runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS']; print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['identifier'])")
+          devtype=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; d=[x for x in json.load(sys.stdin)['devicetypes'] if x['name'].startswith('iPhone SE')]; print(sorted(d,key=lambda x:x['name'])[-1]['identifier'])")
+          echo "runtime=$runtime devtype=$devtype"
+          udid=$(xcrun simctl create Preview "$devtype" "$runtime")
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+
+      - name: Build app for simulator
+        run: |
+          xcodebuild -project TVRemote.xcodeproj -scheme TVRemote -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          app=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/*.app | head -1)
+          test -d "$app"
+          echo "APP=$app" >> "$GITHUB_ENV"
+          echo "BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" >> "$GITHUB_ENV"
+
+      - name: Take screens
+        run: |
+          xcrun simctl install "$UDID" "$APP"
+          out="$RUNNER_TEMP/previews"; mkdir -p "$out"
+          shot() {
+            name="$1"; shift
+            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$BUNDLE" "$@" >/dev/null
+            for try in $(seq 1 15); do
+              sleep 6
+              xcrun simctl io "$UDID" screenshot "$out/$name.png" >/dev/null 2>&1
+              [ $(stat -f%z "$out/$name.png") -gt 60000 ] && break
+            done
+          }
+          ru="-AppleLanguages (ru) -AppleLocale ru_RU"
+          shot remote_wood   $ru -onboardingDone YES -screenshotScene remote -skin woodRadio
+          shot remote_neon   $ru -onboardingDone YES -screenshotScene remote -skin neon
+          shot remote_winter $ru -onboardingDone YES -screenshotScene remote -skin snowyRadio
+          shot asleep        $ru -onboardingDone YES -screenshotScene asleep -skin woodRadio
+          shot offline       $ru -onboardingDone YES -screenshotScene offline
+          shot no_tv         $ru -onboardingDone YES -screenshotScene empty
+          shot pairing       $ru -onboardingDone YES -screenshotScene pairing
+          shot review        $ru -onboardingDone YES -screenshotScene review
+          for p in 0 1 2 3 7; do
+            shot onboarding_$p $ru -onboardingDone NO -screenshotScene remote -onboardingPage $p
+          done
+          shot de_onboarding_3 -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone NO -screenshotScene remote -onboardingPage 3
+          shot de_remote_winter -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone YES -screenshotScene remote -skin snowyRadio
+          ls -la "$out"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+
+      - name: Push screens to the ui-previews branch
+        run: |
+          cd "$OUT"
+          git init -q -b ui-previews
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "UI previews for PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.sha }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-previews

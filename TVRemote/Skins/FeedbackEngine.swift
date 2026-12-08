@@ -14,6 +14,8 @@ final class FeedbackEngine {
         case detent   // one step of a rotary knob
         case stop     // knob hit its end (volume 0 or max)
         case toggle   // power lever flipped
+        case boing    // a spring flies out of the volume knob
+        case spark    // the power lever sparks
     }
 
     static let soundKey = "clickSound"
@@ -52,6 +54,8 @@ final class FeedbackEngine {
             case .detent: selection.selectionChanged()
             case .stop: heavy.impactOccurred(intensity: 1)
             case .toggle: heavy.impactOccurred(intensity: 0.9)
+            case .boing: heavy.impactOccurred(intensity: 1)
+            case .spark: rigid.impactOccurred(intensity: 0.5)
             }
         }
         guard soundOn, let list = players[event], !list.isEmpty else { return }
@@ -67,7 +71,10 @@ final class FeedbackEngine {
     /// A short click: a decaying tone mixed with a burst of noise, as 16-bit mono WAV.
     private static func clickSound(for event: Event) -> Data {
         let duration: Double, frequency: Double, noise: Double
+        var sweep = 0.0, wobble = 0.0
         switch event {
+        case .boing: duration = 0.45; frequency = 180; noise = 0.05; sweep = 260; wobble = 0.35
+        case .spark: duration = 0.12; frequency = 4200; noise = 0.9
         case .button: duration = 0.035; frequency = 1700; noise = 0.55
         case .detent: duration = 0.016; frequency = 3200; noise = 0.35
         case .stop: duration = 0.05; frequency = 520; noise = 0.45
@@ -82,7 +89,10 @@ final class FeedbackEngine {
             let envelope = exp(-t / duration * 5)
             seed = seed &* 1_664_525 &+ 1_013_904_223
             let random = Double(seed >> 8) / Double(1 << 24) * 2 - 1
-            let value = (sin(2 * Double.pi * frequency * t) * (1 - noise) + random * noise) * envelope
+            // "Boing": the pitch slides up and wobbles like a released spring.
+            let pitch = frequency + sweep * t / duration
+            let phase = 2 * Double.pi * pitch * t + wobble * sin(2 * Double.pi * 18 * t) * 8
+            let value = (sin(phase) * (1 - noise) + random * noise) * envelope
             samples[i] = Int16(max(-1, min(1, value)) * 0.8 * Double(Int16.max))
         }
         var data = Data()

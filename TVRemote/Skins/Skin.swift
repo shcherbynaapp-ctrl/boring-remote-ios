@@ -6,6 +6,7 @@ import SwiftUI
 enum SkinID: String, CaseIterable, Identifiable {
     case woodRadio
     case neon
+    case snowyRadio
 
     var id: String { rawValue }
 
@@ -13,7 +14,32 @@ enum SkinID: String, CaseIterable, Identifiable {
         switch self {
         case .woodRadio: return L("Деревянное радио")
         case .neon: return L("Неон")
+        case .snowyRadio: return L("Зимнее радио")
         }
+    }
+
+    /// What the boredom meter in the header reads for this skin.
+    var boredom: String {
+        switch self {
+        case .woodRadio: return L("Очень скучно")
+        case .neon: return L("Невыносимо скучно")
+        case .snowyRadio: return L("Скучно до слёз")
+        }
+    }
+
+    /// Needle position of the boredom meter, 0...1.
+    var meterLevel: Double {
+        switch self {
+        case .woodRadio: return 0.2
+        case .neon: return 0.55
+        case .snowyRadio: return 0.9
+        }
+    }
+
+    /// The next skin when the boredom lever is pulled.
+    var next: SkinID {
+        let all = SkinID.allCases
+        return all[(all.firstIndex(of: self)! + 1) % all.count]
     }
 }
 
@@ -42,4 +68,6 @@ enum WoodSkin {
     static let lampDim = Color(red: 0.88, green: 0.52, blue: 0.18)
     static let needle = Color(red: 0.78, green: 0.16, blue: 0.09)
     static let engraving = Color(red: 0.96, green: 0.88, blue: 0.72)
+    static let snow = Color(red: 0.97, green: 0.98, blue: 1.0)
+    static let snowShade = Color(red: 0.78, green: 0.85, blue: 0.95)
 }

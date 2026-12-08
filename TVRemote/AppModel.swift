@@ -64,7 +64,13 @@ final class AppModel: ObservableObject {
         if scene == "offline" {
             connection = .failed(L("Телевизор недоступен. Он включён и в той же Wi-Fi сети?"))
         }
-        if scene == "pairing" {
+        if scene == "empty" {
+            current = nil
+            connection = .idle
+            showDevices = false
+        }
+        if scene == "asleep" { RemoteAntics.shared.showAsleepForScreenshot() }
+                if scene == "pairing" {
             connection = .pairing
             pairingStatus = .waitingForCode
             showPairing = true
@@ -208,6 +214,7 @@ final class AppModel: ObservableObject {
     func press(_ key: TVKey, haptic: Bool = true) {
         if haptic { Haptics.tap(enabled: hapticsOn) }
         remote?.send(key)
+        RemoteAntics.shared.record(key)
         if sessionPresses <= ReviewPolicy.pressesBeforePrompt { sessionPresses += 1 }
         if key == .power { withAnimation(.spring()) { isOn.toggle() } }
     }

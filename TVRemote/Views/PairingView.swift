@@ -35,8 +35,13 @@ struct PairingView: View {
                 if model.pairingStatus == .paired {
                     success
                 } else {
-                    TVGlyph(waiting: model.pairingStatus == .connecting)
-                        .frame(height: 120)
+                    HStack(alignment: .bottom, spacing: 6) {
+                        // The boy squints through binoculars at the code on the TV.
+                        BinocularBoy().frame(width: 64, height: 96)
+                        TVGlyph(waiting: model.pairingStatus == .connecting)
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                    .frame(height: 120)
 
                     HStack(spacing: 8) {
                         ForEach(0..<6, id: \.self) { i in
@@ -209,5 +214,15 @@ struct ShakeEffect: GeometryEffect {
 
     func effectValue(size: CGSize) -> ProjectionTransform {
         ProjectionTransform(CGAffineTransform(translationX: 10 * sin(amount * .pi * 6), y: 0))
+    }
+}
+
+/// Just the boy with binoculars, for the pairing screen.
+struct BinocularBoy: View {
+    var body: some View {
+        DoodleCanvas(designSize: CGSize(width: 76, height: 124)) { ctx, t in
+            Doodle.drawBoy(ctx, at: CGPoint(x: -4 + 1.5 * sin(t * 1.3), y: 2),
+                           pose: .binoculars(squint: 0.5 + 0.5 * sin(t * 2.2)))
+        }
     }
 }

@@ -2,12 +2,62 @@ import SwiftUI
 
 struct RemoteTabView: View {
     @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
+    @ObservedObject private var antics = RemoteAntics.shared
+    /// The skin that is cracking and falling away after a change.
+    @State private var shattering: (skin: SkinID, id: UUID)?
+    @State private var toast: SkinID?
+    @State private var hideToast: DispatchWorkItem?
 
     var body: some View {
-        switch SkinID(rawValue: skin) ?? SkinStore.defaultSkin {
-        case .woodRadio: WoodRemoteView()
-        case .neon: NeonRemoteView()
+        ZStack(alignment: .top) {
+            Group {
+                switch SkinID(rawValue: skin) ?? SkinStore.defaultSkin {
+                case .woodRadio: WoodRemoteView()
+                case .neon: NeonRemoteView()
+                case .snowyRadio: WoodRemoteView(snowy: true)
+                }
+            }
+            .transition(.opacity)
+
+            if let shattering {
+                ShatterOverlay(skin: shattering.skin)
+                    .id(shattering.id)
+                    .allowsHitTesting(false)
+            }
+
+            if antics.asleep {
+                SleepOverlay { antics.wake() }
+                    .padding(.horizontal, 14)
+                    .transition(.opacity)
+                    .zIndex(3)
+            }
+
+            if let toast {
+                BoredomToast(skin: toast)
+                    .padding(.top, 2)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(4)
+            }
         }
+        .onChange(of: skin) { [skin] _ in
+            let old = SkinID(rawValue: skin) ?? SkinStore.defaultSkin
+            if !Motion.reduced {
+                let id = UUID()
+                shattering = (skin: old, id: id)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                    if shattering?.id == id { shattering = nil }
+                }
+            }
+            showToast()
+        }
+    }
+
+    private func showToast() {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { toast = SkinID(rawValue: skin) }
+        hideToast?.cancel()
+        let hide = DispatchWorkItem { withAnimation(.easeOut(duration: 0.3)) { toast = nil } }
+        hideToast = hide
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2, execute: hide)
     }
 }
 
