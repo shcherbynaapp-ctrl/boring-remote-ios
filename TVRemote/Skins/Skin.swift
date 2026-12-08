@@ -1,46 +1,31 @@
 import SwiftUI
 
-/// A skin is the whole look and feel of the remote: materials, colours, button
-/// shapes, click sounds and vibration patterns. New skins are added here and
-/// drawn by their own view in RemoteTabView.
+/// A design is the whole look and feel of the remote: materials, colours, key
+/// shapes, click sounds and vibration. New designs are added here and drawn by
+/// their own view in RootView.
 enum SkinID: String, CaseIterable, Identifiable {
     case woodRadio
-    case neon
     case snowyRadio
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .woodRadio: return L("Деревянное радио")
-        case .neon: return L("Неон")
-        case .snowyRadio: return L("Зимнее радио")
+        case .woodRadio: return L("Орех")
+        case .snowyRadio: return L("Зимний орех")
         }
     }
 
-    /// What the boredom meter in the header reads for this skin.
+    /// How boring this design is, shown in Settings and in the design picker.
     var boredom: String {
         switch self {
         case .woodRadio: return L("Очень скучно")
-        case .neon: return L("Невыносимо скучно")
         case .snowyRadio: return L("Скучно до слёз")
         }
     }
 
-    /// Needle position of the boredom meter, 0...1.
-    var meterLevel: Double {
-        switch self {
-        case .woodRadio: return 0.2
-        case .neon: return 0.55
-        case .snowyRadio: return 0.9
-        }
-    }
-
-    /// The next skin when the boredom lever is pulled.
-    var next: SkinID {
-        let all = SkinID.allCases
-        return all[(all.firstIndex(of: self)! + 1) % all.count]
-    }
+    /// Designs that are drawn but not built yet.
+    static let comingSoon: [String] = [L("Металлический Hi-Fi"), L("Пластик 80-х"), L("Неон")]
 }
 
 /// Remembers the chosen skin. Views read it with @AppStorage(SkinStore.key).
@@ -49,6 +34,7 @@ enum SkinStore {
     static let defaultSkin = SkinID.woodRadio
 
     static var current: SkinID {
+        // The old "neon" skin is gone: fall back to walnut.
         SkinID(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? defaultSkin
     }
 }

@@ -55,9 +55,10 @@ struct VolumeDial: View {
                 let a = (-225 + Double(i) * 270 / 40) * .pi / 180
                 let big = i % 4 == 0
                 let outer = big ? r3 : r2
-                let path = big ? &bigTicks : &ticks
-                path.move(to: CGPoint(x: c.x + r1 * cos(a), y: c.y + r1 * sin(a)))
-                path.addLine(to: CGPoint(x: c.x + outer * cos(a), y: c.y + outer * sin(a)))
+                var tick = Path()
+                tick.move(to: CGPoint(x: c.x + r1 * cos(a), y: c.y + r1 * sin(a)))
+                tick.addLine(to: CGPoint(x: c.x + outer * cos(a), y: c.y + outer * sin(a)))
+                if big { bigTicks.addPath(tick) } else { ticks.addPath(tick) }
                 if big {
                     let number = ctx.resolve(Text("\(i / 4)").font(WFont.label(size * 0.06)).foregroundColor(Walnut.label))
                     ctx.draw(number, at: CGPoint(x: c.x + rText * cos(a), y: c.y + rText * sin(a)))
@@ -159,8 +160,15 @@ struct BakeliteDPad: View {
     let press: (TVKey) -> Void
     @State private var pressed: TVKey?
 
-    private let sectors: [(key: TVKey, angle: Double, name: String)] = [
-        (.dpadUp, -90, "up"), (.dpadRight, 0, "right"), (.dpadDown, 90, "down"), (.dpadLeft, 180, "left")
+    private struct SectorInfo: Hashable {
+        let key: TVKey
+        let angle: Double
+        let name: String
+    }
+
+    private let sectors: [SectorInfo] = [
+        SectorInfo(key: .dpadUp, angle: -90, name: "up"), SectorInfo(key: .dpadRight, angle: 0, name: "right"),
+        SectorInfo(key: .dpadDown, angle: 90, name: "down"), SectorInfo(key: .dpadLeft, angle: 180, name: "left")
     ]
 
     var body: some View {
@@ -210,7 +218,7 @@ struct BakeliteDPad: View {
         }
     }
 
-    private func arrow(_ sector: (key: TVKey, angle: Double, name: String)) -> some View {
+    private func arrow(_ sector: SectorInfo) -> some View {
         let lit = pressed == sector.key
         let r = size * 0.39
         let a = sector.angle * .pi / 180

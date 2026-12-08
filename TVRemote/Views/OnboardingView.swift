@@ -8,11 +8,11 @@ struct OnboardingView: View {
         (L("Пульт для вашего ТВ"), L("Управляйте телевизором с iPhone: кнопки, тачпад, клавиатура и любимые приложения.")),
         (L("Одна Wi-Fi сеть"), L("Телефон и телевизор должны быть подключены к одному роутеру. Разрешите доступ к локальной сети, когда iPhone спросит.")),
         (L("Сопряжение один раз"), L("На экране ТВ появится код из 6 символов. Введите его в приложении, и больше это не понадобится.")),
-        (L("Пульт с характером"), L("Крутите ручки и жмите кнопки. Рычаг скукометра вверху меняет тему. Только не нажимайте Mute десять раз подряд.")),
+        (L("Пульт с характером"), L("Крутите ручку громкости и жмите кнопки: они щёлкают по-настоящему. Кнопка «Дизайн» меняет вид пульта. Только не нажимайте «Без звука» десять раз подряд.")),
         (L("Тачпад"), L("Свайпайте, чтобы двигаться по меню, тапните для OK. Ползунок чувствительности подстроит скорость под вас.")),
         (L("Клавиатура и приложения"), L("Откройте поиск на ТВ, напишите текст на телефоне и отправьте. Любимые приложения запускаются одним касанием.")),
         (L("Громкость кнопками iPhone"), L("Боковые кнопки телефона меняют громкость телевизора, пока пульт открыт. Это можно выключить в настройках.")),
-        (L("Всё под себя"), L("Шестерёнка вверху открывает настройки: вибрация, тачпад, цвет неона и повтор этого обучения."))
+        (L("Всё под себя"), L("Переключатель «Настройки» внизу пульта: вибрация, звук щелчков, тачпад и повтор этого обучения."))
     ]
 
     /// Comments of the grumpy old remote, one per page.
@@ -20,7 +20,7 @@ struct OnboardingView: View {
         L("В моё время пульт был один, и тот под диваном."),
         L("Wi-Fi… Раньше был провод, и всё работало."),
         L("Код? Раньше просто стучали по телевизору."),
-        L("Рычаг дёргайте аккуратно. Я старый."),
+        L("Ручку крутите аккуратно. Я старый."),
         L("Тачпад? Мы в детстве гладили только кота."),
         L("Печатать на телевизоре… Дожили."),
         L("Громкость кнопками телефона? Баловство."),
@@ -29,33 +29,27 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            NeonBackground()
+            WalnutBackground()
             VStack(spacing: 0) {
-                HStack {
-                    if page > 0 {
-                        Button {
-                            Haptics.tap(enabled: true)
-                            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { page -= 1 }
-                        } label: {
-                            Image(systemName: "chevron.backward")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Neon.muted)
-                                .frame(width: 44, height: 44)
+                BrassPanel(cornerRadius: 16, screws: false, padding: 6) {
+                    VFDGlass {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                VFDText(text: L("Обучение"), size: 14)
+                                Spacer(minLength: 8)
+                                VFDText(text: String(format: L("Шаг %d/%d"), page + 1, pages.count), size: 14)
+                                    .fixedSize()
+                            }
+                            VFDText(text: pages[page].title.uppercased(with: appLocale), size: 13, dim: false)
+                                .id(page)
+                                .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                         }
-                        .padding(.leading, 8)
-                        .transition(.opacity)
-                        .accessibilityLabel(L("Назад"))
-                    }
-                    Spacer()
-                    if page < pages.count - 1 {
-                        Button(L("Пропустить"), action: onFinish)
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundStyle(Neon.muted)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 8)
+                        .clipped()
                     }
                 }
-                .frame(height: 44)
+                .frame(height: 78)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
 
                 TabView(selection: $page) {
                     ForEach(pages.indices, id: \.self) { i in
@@ -66,46 +60,58 @@ struct OnboardingView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
-                Text("\(page + 1) / \(pages.count)")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(Neon.muted)
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: page)
-                    .padding(.bottom, 10)
-                HStack(spacing: 8) {
+                HStack(spacing: 9) {
                     ForEach(pages.indices, id: \.self) { i in
-                        Capsule()
-                            .fill(i == page ? Neon.cyan : Neon.line)
-                            .frame(width: i == page ? 26 : 8, height: 8)
-                            .shadow(color: i == page ? Neon.cyan : .clear, radius: 6)
+                        LED(color: Walnut.amber, on: i == page, size: 8)
                     }
                 }
-                .animation(.spring(response: 0.4, dampingFraction: 0.7), value: page)
-                .padding(.bottom, 22)
+                .animation(.easeOut(duration: 0.2), value: page)
+                .padding(.bottom, 16)
+                .accessibilityElement()
+                .accessibilityLabel(String(format: L("Шаг %d/%d"), page + 1, pages.count))
 
-                Button {
-                    Haptics.tap(enabled: true)
-                    if page < pages.count - 1 {
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { page += 1 }
-                    } else {
-                        onFinish()
+                HStack(spacing: 12) {
+                    if page > 0 {
+                        Button {
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { page -= 1 }
+                        } label: {
+                            Image(systemName: "chevron.backward").font(.system(size: 16, weight: .heavy))
+                        }
+                        .buttonStyle(KeyCapStyle(finish: .dark, height: 46, cornerRadius: 10))
+                        .frame(width: 60)
+                        .accessibilityLabel(L("Назад"))
+                        .transition(.scale.combined(with: .opacity))
                     }
-                } label: {
-                    Text(page < pages.count - 1 ? L("Далее") : L("Начать"))
-                        .font(.system(size: 18, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Neon.base)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(LinearGradient(colors: [Neon.cyan, Neon.violet], startPoint: .leading, endPoint: .trailing))
-                        )
-                        .shadow(color: Neon.cyan.opacity(0.5), radius: 18)
-                        .contentTransition(.opacity)
+                    if page < pages.count - 1 {
+                        Button(action: onFinish) {
+                            Text(L("Пропустить").uppercased(with: appLocale))
+                                .tracking(1.2)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .padding(.horizontal, 6)
+                        }
+                        .buttonStyle(KeyCapStyle(finish: .dark, height: 46, cornerRadius: 10))
+                        .frame(maxWidth: 140)
+                        .transition(.opacity)
+                    }
+                    Button {
+                        if page < pages.count - 1 {
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { page += 1 }
+                        } else {
+                            onFinish()
+                        }
+                    } label: {
+                        Text((page < pages.count - 1 ? L("Далее") : L("Начать")).uppercased(with: appLocale))
+                            .tracking(2)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .contentTransition(.opacity)
+                    }
+                    .buttonStyle(KeyCapStyle(finish: .cream, height: 46, cornerRadius: 10))
                 }
-                .buttonStyle(SpringPressStyle())
-                .padding(.horizontal, 24)
-                .padding(.bottom, 20)
+                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: page)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
             }
         }
         .preferredColorScheme(.dark)
@@ -120,38 +126,49 @@ private struct OnboardingPage: View {
     let grumble: String
 
     var body: some View {
-        VStack(spacing: 22) {
-            Spacer(minLength: 0)
+        VStack(spacing: 16) {
             // The illustration gives way to the text on small screens (iPhone SE) and in
             // languages with long texts: it shrinks instead of pushing the text off screen.
             GeometryReader { geo in
                 illustration
                     .environment(\.layoutDirection, .leftToRight)
-                    .frame(width: geo.size.width, height: 280)
-                    .scaleEffect(min(1, geo.size.height / 280))
+                    .frame(width: 320, height: 280)
+                    .scaleEffect(min(1, geo.size.height / 280, geo.size.width / 320))
                     .frame(width: geo.size.width, height: geo.size.height)
+                    .background(BrassFrame(cornerRadius: 20))
+                    .overlay {
+                        GeometryReader { g in
+                            ForEach(0..<4, id: \.self) { i in
+                                Screw(angle: Double(i) * 37 + 20)
+                                    .position(x: i % 2 == 0 ? 12 : g.size.width - 12, y: i < 2 ? 12 : g.size.height - 12)
+                            }
+                        }
+                    }
             }
-            .frame(minHeight: 150, maxHeight: 280)
-            .scaleEffect(active ? 1 : 0.8)
+            .frame(minHeight: 140, maxHeight: 290)
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .scaleEffect(active ? 1 : 0.85)
             .rotation3DEffect(.degrees(active || Motion.reduced ? 0 : 18), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
-            .blur(radius: active ? 0 : 6)
             .opacity(active ? 1 : 0)
             .animation(.spring(response: 0.65, dampingFraction: 0.78), value: active)
             .layoutPriority(1)
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
                 Text(title)
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(Neon.ink)
+                    .font(WFont.title(28))
+                    .foregroundStyle(Walnut.cream)
+                    .shadow(color: .black.opacity(0.6), radius: 0, y: 2)
                     .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
                 Text(text)
                     .font(.system(size: 16))
-                    .foregroundStyle(Neon.muted)
+                    .foregroundStyle(Walnut.label)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 GrumpyTip(text: grumble)
-                    .padding(.top, 2)
+                    .padding(.top, 4)
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 26)
             .offset(y: active ? 0 : 24)
             .opacity(active ? 1 : 0)
             .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1), value: active)
@@ -165,7 +182,7 @@ private struct OnboardingPage: View {
         case 0: LogoIllustration()
         case 1: PokeTVScene().frame(width: 300, height: 220)
         case 2: CodeIllustration()
-        case 3: LeverIllustration()
+        case 3: DialIllustration()
         case 4: SwipeIllustration()
         case 5: AppsIllustration()
         case 6: VolumeIllustration()
@@ -188,7 +205,7 @@ private struct LogoIllustration: View {
                         .rotationEffect(.degrees(Double(i) * 60 + t * 20))
                 }
                 RoundedRectangle(cornerRadius: 34, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(red: 0.1, green: 0.1, blue: 0.2), Neon.base], startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: [Walnut.woodLight, Neon.base], startPoint: .top, endPoint: .bottom))
                     .frame(width: 110, height: 110)
                     .overlay(RoundedRectangle(cornerRadius: 34, style: .continuous).stroke(Neon.cyan.opacity(0.5)))
                     .shadow(color: Neon.cyan.opacity(0.4 + 0.3 * sin(t * 2)), radius: 30)
@@ -233,58 +250,32 @@ private struct CodeIllustration: View {
     }
 }
 
-/// The boredom meter: the lever is pulled, the needle swings and the skin changes.
-private struct LeverIllustration: View {
+/// The brass knob turns by itself and the keys next to it press in and out.
+private struct DialIllustration: View {
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1.6)) { ctx in
-            let step = Int(ctx.date.timeIntervalSinceReferenceDate / 1.6) % SkinID.allCases.count
-            let skin = SkinID.allCases[step]
-            VStack(spacing: 18) {
-                ZStack(alignment: .bottom) {
-                    Circle()
-                        .trim(from: 0.5, to: 1)
-                        .stroke(AngularGradient(colors: [Color.green, Color.yellow, Color.red], center: .center,
-                                                startAngle: .degrees(180), endAngle: .degrees(360)),
-                                style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                        .frame(width: 200, height: 200)
-                        .offset(y: 100)
-                    Capsule()
-                        .fill(Neon.ink)
-                        .frame(width: 5, height: 86)
-                        .rotationEffect(.degrees(-80 + 160 * skin.meterLevel), anchor: .bottom)
-                        .animation(.spring(response: 0.6, dampingFraction: 0.35), value: step)
-                    Circle().fill(Neon.ink).frame(width: 18, height: 18).offset(y: 9)
-                }
-                // Bottom-aligned: the arc's centre (the needle pivot) sits on the bottom edge.
-                .frame(width: 220, height: 110, alignment: .bottom)
-                .padding(.bottom, 12)
-                .overlay(alignment: .trailing) {
-                    ZStack(alignment: .top) {
-                        Capsule().fill(Color.black.opacity(0.55)).frame(width: 10, height: 70)
-                        Circle()
-                            .fill(RadialGradient(colors: [Color(red: 1, green: 0.5, blue: 0.4), Color(red: 0.7, green: 0.08, blue: 0.05)],
-                                                 center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 16))
-                            .frame(width: 28, height: 28)
-                            .offset(y: -6)
+        TimelineView(.animation) { ctx in
+            let t = ctx.date.timeIntervalSinceReferenceDate
+            let level = 0.5 + 0.4 * sin(t * 0.9)
+            let pressed = Int(t / 0.7) % 3
+            HStack(spacing: 18) {
+                VolumeDial(size: 200, fraction: level, label: L("Громкость"), value: "") { _ in }
+                    .allowsHitTesting(false)
+                VStack(spacing: 14) {
+                    ForEach(0..<3, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(LinearGradient(colors: i == 0 ? [Walnut.redLight, Walnut.red] : [Walnut.cream, Walnut.creamShade],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .frame(width: 48, height: 28)
+                            .offset(y: pressed == i ? 4 : 0)
+                            .padding(3)
+                            .padding(.bottom, 4)
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Walnut.well))
+                            .animation(.spring(response: 0.12, dampingFraction: 0.5), value: pressed)
                     }
-                    .offset(x: 40)
                 }
-                VStack(spacing: 4) {
-                    Text(skin.title)
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Neon.ink)
-                    Text(skin.boredom)
-                        .font(.system(size: 15, weight: .medium, design: .serif))
-                        .italic()
-                        .foregroundStyle(Neon.muted)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: 260)
-                .contentTransition(.opacity)
-                .animation(.easeInOut(duration: 0.3), value: step)
             }
         }
+        .accessibilityHidden(true)
     }
 }
 

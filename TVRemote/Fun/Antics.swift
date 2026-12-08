@@ -125,24 +125,26 @@ struct SleepOverlay: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 34, style: .continuous)
-                .fill(Color(red: 0.03, green: 0.03, blue: 0.08).opacity(0.82))
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Walnut.wellDeep.opacity(0.9))
+                .padding(3)
             VStack(spacing: 14) {
                 DoodleCanvas(designSize: CGSize(width: 160, height: 110)) { ctx, t in
                     for i in 0..<3 {
                         let p = (t / 2.2 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
                         let z = ctx.resolve(Text("Z").font(.system(size: 18 + 20 * p, weight: .heavy, design: .rounded))
-                            .foregroundColor(Color.white.opacity(1 - p)))
+                            .foregroundColor(Walnut.amber.opacity(1 - p)))
                         ctx.draw(z, at: CGPoint(x: 60 + 60 * p + 8 * sin(t * 3 + Double(i)), y: 96 - 86 * p))
                     }
                 }
                 .frame(width: 160, height: 110)
                 Text(L("Хррр…"))
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Neon.ink)
+                    .font(WFont.title(36))
+                    .foregroundStyle(Walnut.amber)
+                    .shadow(color: Walnut.amberGlow.opacity(0.6), radius: 8)
                 Text(L("Встряхните телефон, чтобы разбудить пульт"))
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Neon.muted)
+                    .font(WFont.note(16))
+                    .foregroundStyle(Walnut.label)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
             }
@@ -252,159 +254,6 @@ struct FlyingSpring: View {
             c.stroke(coil, with: .color(Color(white: 0.85)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
         }
         .frame(width: 200, height: 260)
-    }
-}
-
-// MARK: - Theme change
-
-/// When the skin changes, the old one cracks into pieces that fall away and reveal the new one.
-struct ShatterOverlay: View {
-    let skin: SkinID
-    @State private var start = Date()
-
-    var body: some View {
-        GeometryReader { geo in
-            DoodleCanvas(designSize: geo.size) { ctx, t in
-                let age = Date().timeIntervalSince(start)
-                let cols = 4, rows = 6
-                let w = geo.size.width / CGFloat(cols), h = geo.size.height / CGFloat(rows)
-                var rng = SeededRandom(seed: 3)
-                for row in 0..<rows {
-                    for col in 0..<cols {
-                        let jitter = Double(rng.next())
-                        let delay = 0.12 + Double(row) * 0.05 + jitter * 0.08
-                        let local = max(0, age - delay)
-                        let rect = CGRect(x: CGFloat(col) * w, y: CGFloat(row) * h, width: w + 0.5, height: h + 0.5)
-                        let fall = CGFloat(900 * local * local)
-                        guard fall < geo.size.height + h * 2 else { continue }
-                        var c = ctx
-                        c.translateBy(x: rect.midX + CGFloat((jitter - 0.5) * 120 * local), y: rect.midY + fall)
-                        c.rotate(by: .radians((jitter - 0.5) * 6 * local))
-                        let piece = Path(CGRect(x: -rect.width / 2, y: -rect.height / 2, width: rect.width, height: rect.height))
-                        paint(c, piece, row: row, col: col)
-                        // Cracks before the pieces drop
-                        c.stroke(piece, with: .color(.black.opacity(local > 0 ? 0.6 : min(1, age / 0.12) * 0.7)), lineWidth: 1.2)
-                    }
-                }
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-    }
-
-    private func paint(_ c: GraphicsContext, _ piece: Path, row: Int, col: Int) {
-        switch skin {
-        case .woodRadio, .snowyRadio:
-            c.fill(piece, with: .color((row + col) % 2 == 0 ? WoodSkin.grainLight : WoodSkin.grainDark.opacity(0.9)))
-            let b = piece.boundingRect
-            var grain = Path()
-            for k in 1..<4 {
-                let y = b.minY + b.height * CGFloat(k) / 4
-                grain.move(to: CGPoint(x: b.minX, y: y))
-                grain.addQuadCurve(to: CGPoint(x: b.maxX, y: y + 3), control: CGPoint(x: b.midX, y: y - 4))
-            }
-            c.stroke(grain, with: .color(WoodSkin.grainDark.opacity(0.45)), lineWidth: 1)
-            if skin == .snowyRadio && row == 0 {
-                c.fill(Path(CGRect(x: b.minX, y: b.minY, width: b.width, height: 8)), with: .color(WoodSkin.snow))
-            }
-        case .neon:
-            c.fill(piece, with: .color(Color(red: 0.08, green: 0.06, blue: 0.14)))
-            c.stroke(piece, with: .color(Neon.cyan.opacity(0.7)), lineWidth: 1.5)
-        }
-    }
-}
-
-/// The boredom meter in the header: a little gauge with a lever. Pull it to change the skin.
-struct BoredomLever: View {
-    @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
-    @State private var pulled = false
-    @State private var wobble = 0.0
-
-    private var current: SkinID { SkinID(rawValue: skin) ?? SkinStore.defaultSkin }
-
-    var body: some View {
-        Button(action: pull) {
-            HStack(spacing: 3) {
-                gauge
-                lever
-            }
-            .frame(width: 60, height: 48)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Neon.panel))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Neon.line))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L("Сменить тему"))
-        .accessibilityValue("\(current.title), \(current.boredom)")
-    }
-
-    private var gauge: some View {
-        ZStack(alignment: .bottom) {
-            Circle()
-                .trim(from: 0.5, to: 1)
-                .stroke(AngularGradient(colors: [Color.green, Color.yellow, Color.red], center: .center,
-                                        startAngle: .degrees(180), endAngle: .degrees(360)),
-                        style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .frame(width: 26, height: 26)
-                .offset(y: 13)
-            Capsule()
-                .fill(Neon.ink)
-                .frame(width: 2, height: 12)
-                .rotationEffect(.degrees(-80 + 160 * current.meterLevel + wobble), anchor: .bottom)
-                .animation(.spring(response: 0.45, dampingFraction: 0.35), value: skin)
-            Circle().fill(Neon.ink).frame(width: 5, height: 5).offset(y: 2.5)
-        }
-        .frame(width: 28, height: 16)
-        .offset(y: 4)
-    }
-
-    private var lever: some View {
-        ZStack(alignment: .top) {
-            Capsule().fill(Color.black.opacity(0.55)).frame(width: 5, height: 28)
-            Circle()
-                .fill(RadialGradient(colors: [Color(red: 1, green: 0.5, blue: 0.4), Color(red: 0.7, green: 0.08, blue: 0.05)],
-                                     center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 8))
-                .frame(width: 13, height: 13)
-                .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
-                .offset(y: pulled ? 17 : -3)
-        }
-        .frame(width: 14, height: 32)
-    }
-
-    private func pull() {
-        FeedbackEngine.shared.play(.toggle)
-        withAnimation(.spring(response: 0.18, dampingFraction: 0.6)) { pulled = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.45)) { pulled = false }
-            skin = current.next.rawValue
-            if !Motion.reduced {
-                wobble = 14
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.25)) { wobble = 0 }
-            }
-            let now = SkinID(rawValue: skin) ?? SkinStore.defaultSkin
-            UIAccessibility.post(notification: .announcement, argument: "\(now.title). \(now.boredom)")
-        }
-    }
-}
-
-/// The caption that appears for a moment after the skin changes: "Wooden radio · Very boring".
-struct BoredomToast: View {
-    let skin: SkinID
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Text(skin.title).fontWeight(.heavy)
-            Text("·").foregroundStyle(Neon.muted)
-            Text(skin.boredom)
-        }
-        .font(.system(size: 14, design: .rounded))
-        .foregroundStyle(Neon.ink)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(Capsule().fill(Color.black.opacity(0.7)))
-        .overlay(Capsule().stroke(Neon.line))
-        .accessibilityHidden(true)
     }
 }
 

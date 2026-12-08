@@ -11,80 +11,91 @@ struct PairingView: View {
 
     var body: some View {
         ZStack {
-            NeonBackground()
-            VStack(spacing: 18) {
+            WalnutBackground()
+            VStack(spacing: 14) {
                 HStack {
+                    EngravedLabel(text: L("Сопряжение с ТВ"), size: 13)
                     Spacer()
                     Button { model.cancelPairing() } label: {
-                        Image(systemName: "xmark").font(.system(size: 15, weight: .bold))
+                        Image(systemName: "xmark").font(.system(size: 14, weight: .heavy))
                     }
-                    .buttonStyle(GlassKeyStyle(cornerRadius: 20, height: 40))
-                    .frame(width: 40)
+                    .buttonStyle(KeyCapStyle(finish: .dark, height: 34))
+                    .frame(width: 48)
+                    .accessibilityLabel(L("Закрыть"))
                 }
 
-                Text(L("Сопряжение"))
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(Neon.ink)
-                Text(subtitle)
-                    .font(.system(size: 15))
-                    .foregroundStyle(statusIsError ? Neon.magenta : Neon.muted)
-                    .multilineTextAlignment(.center)
-                    .frame(minHeight: 40)
-                    .contentTransition(.opacity)
-
-                if model.pairingStatus == .paired {
-                    success
-                } else {
-                    HStack(alignment: .bottom, spacing: 6) {
-                        // The boy squints through binoculars at the code on the TV.
-                        BinocularBoy().frame(width: 64, height: 96)
-                        TVGlyph(waiting: model.pairingStatus == .connecting)
-                    }
-                    .environment(\.layoutDirection, .leftToRight)
-                    .frame(height: 120)
-
-                    HStack(spacing: 8) {
-                        ForEach(0..<6, id: \.self) { i in
-                            CodeCell(char: char(at: i), active: i == code.count && canType)
+                BrassPanel(cornerRadius: 18, screws: false, padding: 8) {
+                    VFDGlass {
+                        VStack(spacing: 12) {
+                            VFDText(text: L("Введите код с экрана ТВ").uppercased(with: appLocale), size: 13)
+                                .frame(maxWidth: .infinity)
+                            if model.pairingStatus == .paired {
+                                success
+                            } else {
+                                HStack(spacing: 6) {
+                                    ForEach(0..<6, id: \.self) { i in
+                                        CodeCell(char: char(at: i), active: i == code.count && canType)
+                                    }
+                                }
+                                .modifier(ShakeEffect(amount: shake))
+                                // The code is Latin hex shown left to right on the TV: keep the cells in that order everywhere.
+                                .environment(\.layoutDirection, .leftToRight)
+                            }
+                            VFDText(text: subtitle.uppercased(with: appLocale), size: 11, dim: !statusIsError)
+                                .frame(maxWidth: .infinity)
+                                .id(subtitle)
+                                .transition(.opacity)
                         }
+                        .frame(maxHeight: .infinity)
                     }
-                    .modifier(ShakeEffect(amount: shake))
-                    // The code is Latin hex shown left to right on the TV: keep the cells in that order everywhere.
-                    .environment(\.layoutDirection, .leftToRight)
+                }
+                .frame(height: 178)
 
+                BrassPanel(cornerRadius: 18, screws: false, padding: 12) {
                     LazyVGrid(columns: columns, spacing: 8) {
                         ForEach(keys, id: \.self) { k in
-                            Button { type(k) } label: {
-                                Text(k).font(.system(size: 18, weight: .semibold, design: .rounded))
-                            }
-                            .buttonStyle(GlassKeyStyle(cornerRadius: 12, height: 46))
+                            Button { type(k) } label: { Text(k).font(WFont.label(19)) }
+                                .buttonStyle(KeyCapStyle(finish: .cream, height: 40))
+                                .accessibilityLabel(k)
                         }
                         Button { if !code.isEmpty { code.removeLast() } } label: {
-                            Image(systemName: "delete.backward")
+                            Image(systemName: "delete.backward.fill")
                         }
-                        .buttonStyle(GlassKeyStyle(glow: Neon.magenta, cornerRadius: 12, height: 46))
+                        .buttonStyle(KeyCapStyle(finish: .dark, height: 40))
+                        .accessibilityLabel(L("Стереть"))
                         Button { code = "" } label: {
-                            Image(systemName: "xmark.circle")
+                            Image(systemName: "xmark")
                         }
-                        .buttonStyle(GlassKeyStyle(glow: Neon.magenta, cornerRadius: 12, height: 46))
+                        .buttonStyle(KeyCapStyle(finish: .dark, height: 40))
+                        .accessibilityLabel(L("Очистить"))
                     }
                     .environment(\.layoutDirection, .leftToRight)
                     .disabled(!canType)
-                    .opacity(canType ? 1 : 0.4)
+                    .opacity(canType ? 1 : 0.5)
+                }
+                .fixedSize(horizontal: false, vertical: true)
 
-                    if case .failed = model.pairingStatus {
-                        Button(L("Попробовать снова")) {
-                            code = ""
-                            model.startPairing()
-                        }
-                        .font(.system(size: 17, weight: .semibold))
-                        .buttonStyle(GlassKeyStyle(height: 52))
+                if case .failed = model.pairingStatus {
+                    Button(L("Попробовать снова")) {
+                        code = ""
+                        model.startPairing()
                     }
+                    .buttonStyle(KeyCapStyle(finish: .cream, height: 46))
+                }
+
+                HStack(alignment: .bottom, spacing: 10) {
+                    // The boy squints through binoculars at the code on the TV.
+                    BinocularBoy().frame(width: 52, height: 84)
+                        .environment(\.layoutDirection, .leftToRight)
+                    Text(L("Код из 6 символов появится на телевизоре. Вводить его нужно только один раз."))
+                        .font(WFont.note(15))
+                        .foregroundStyle(Walnut.label)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
         }
         .preferredColorScheme(.dark)
         .onChange(of: model.wrongAttempts) { _ in
@@ -129,78 +140,39 @@ struct PairingView: View {
     }
 
     private var success: some View {
-        ZStack {
-            Circle()
-                .stroke(AngularGradient(colors: [Neon.cyan, Neon.violet, Neon.magenta, Neon.cyan], center: .center), lineWidth: 4)
-                .frame(width: 150, height: 150)
-                .shadow(color: Neon.cyan, radius: 20)
+        VStack(spacing: 6) {
             Image(systemName: "checkmark")
-                .font(.system(size: 64, weight: .bold))
-                .foregroundStyle(Neon.cyan)
-                .shadow(color: Neon.cyan, radius: 12)
+                .font(.system(size: 34, weight: .heavy))
+                .foregroundStyle(Walnut.amber)
+                .shadow(color: Walnut.amberGlow, radius: 10)
+            VFDText(text: L("Готово").uppercased(with: appLocale), size: 18)
+                .fixedSize()
         }
         .scaleEffect(successScale)
-        .padding(.top, 30)
         .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { successScale = 1 } }
     }
 }
 
+/// One character of the code on the amber display; the empty one under the cursor blinks.
 struct CodeCell: View {
     let char: String
     let active: Bool
     @State private var blink = false
 
     var body: some View {
-        Text(char)
-            .font(.system(size: 26, weight: .semibold, design: .rounded))
-            .foregroundStyle(Neon.ink)
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Neon.panel))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(borderColor, lineWidth: char.isEmpty && !active ? 1 : 1.5)
-            )
-            .shadow(color: char.isEmpty ? (active ? Neon.magenta.opacity(blink ? 0 : 0.6) : .clear) : Neon.cyan.opacity(0.5), radius: 10)
-            .scaleEffect(char.isEmpty ? 1 : 1.04)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 0.6).repeatForever()) { blink = true }
-            }
-    }
-
-    private var borderColor: Color {
-        if !char.isEmpty { return Neon.cyan }
-        if active { return blink ? Neon.line : Neon.magenta }
-        return Neon.line
-    }
-}
-
-/// A little TV whose screen glows while we wait for the code.
-struct TVGlyph: View {
-    var waiting: Bool
-    static let spacedLetters = !["ar", "ur", "fa", "he", "hi", "mr", "bn", "gu", "pa", "or", "ta", "te", "kn", "ml", "th"]
-        .contains(appLocale.language.languageCode?.identifier ?? "")
-    @State private var glow = false
-
-    var body: some View {
-        VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(LinearGradient(colors: [Color(red: 0.06, green: 0.06, blue: 0.13), Neon.base], startPoint: .top, endPoint: .bottom))
-                .overlay(
-                    Text(waiting ? "• • •" : L("КОД"))
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
-                        // Letter spacing breaks joined scripts (Arabic, Urdu) and Indic or Thai clusters.
-                        .tracking(Self.spacedLetters ? 4 : 0)
-                        .foregroundStyle(.white)
-                        .shadow(color: Neon.violet, radius: glow ? 16 : 6)
-                        .opacity(waiting ? (glow ? 1 : 0.3) : 0.9)
-                )
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Neon.violet.opacity(0.5)))
-                .shadow(color: Neon.violet.opacity(glow ? 0.6 : 0.2), radius: 20)
-                .frame(width: 190, height: 100)
-            Capsule().fill(Neon.line).frame(width: 70, height: 4)
+        VStack(spacing: 4) {
+            VFDText(text: char.isEmpty ? " " : char, size: 34)
+                .frame(height: 40)
+                .scaleEffect(char.isEmpty ? 0.6 : 1)
+                .animation(.spring(response: 0.25, dampingFraction: 0.5), value: char)
+            Rectangle()
+                .fill(Walnut.amber.opacity(char.isEmpty ? (active ? (blink ? 1 : 0.25) : 0.35) : 0))
+                .frame(height: 3)
+                .shadow(color: Walnut.amberGlow, radius: active ? 4 : 0)
         }
+        .frame(maxWidth: .infinity)
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { glow = true }
+            withAnimation(.easeInOut(duration: 0.5).repeatForever()) { blink = true }
         }
     }
 }

@@ -23,6 +23,8 @@ final class AppModel: ObservableObject {
     @Published var wrongAttempts = 0
     @Published var showDevices = false
     @Published var showSettings = false
+    /// The panel open over the remote: touchpad, keyboard, apps or the design picker.
+    @Published var panel: RemotePanel?
     /// Keys pressed in this session; used to pick a good moment to ask for a rating.
     @Published private(set) var sessionPresses = 0
     @Published var savedTVs: [SavedTV] = []
@@ -61,6 +63,13 @@ final class AppModel: ObservableObject {
         volumeMax = 100
         showDevices = scene == "devices"
         showSettings = scene == "settings"
+        switch scene {
+        case "touchpad": panel = .touchpad
+        case "more", "keyboard": panel = .keyboard
+        case "apps": panel = .apps
+        case "design": panel = .design
+        default: break
+        }
         if scene == "offline" {
             connection = .failed(L("Телевизор недоступен. Он включён и в той же Wi-Fi сети?"))
         }
@@ -70,7 +79,7 @@ final class AppModel: ObservableObject {
             showDevices = false
         }
         if scene == "asleep" { RemoteAntics.shared.showAsleepForScreenshot() }
-                if scene == "pairing" {
+        if scene == "pairing" {
             connection = .pairing
             pairingStatus = .waitingForCode
             showPairing = true

@@ -87,20 +87,27 @@ jobs:
               [ $(stat -f%z "$out/$name.png") -gt 60000 ] && break
             done
           }
+          uk="-AppleLanguages (uk) -AppleLocale uk_UA"
           ru="-AppleLanguages (ru) -AppleLocale ru_RU"
-          shot remote_wood   $ru -onboardingDone YES -screenshotScene remote -skin woodRadio
-          shot remote_neon   $ru -onboardingDone YES -screenshotScene remote -skin neon
-          shot remote_winter $ru -onboardingDone YES -screenshotScene remote -skin snowyRadio
-          shot asleep        $ru -onboardingDone YES -screenshotScene asleep -skin woodRadio
-          shot offline       $ru -onboardingDone YES -screenshotScene offline
-          shot no_tv         $ru -onboardingDone YES -screenshotScene empty
-          shot pairing       $ru -onboardingDone YES -screenshotScene pairing
-          shot review        $ru -onboardingDone YES -screenshotScene review
+          shot remote        $uk -onboardingDone YES -screenshotScene remote -skin woodRadio
+          shot remote_winter $uk -onboardingDone YES -screenshotScene remote -skin snowyRadio
+          shot touchpad      $uk -onboardingDone YES -screenshotScene touchpad -skin woodRadio
+          shot keyboard      $uk -onboardingDone YES -screenshotScene keyboard
+          shot apps          $uk -onboardingDone YES -screenshotScene apps
+          shot design        $uk -onboardingDone YES -screenshotScene design
+          shot settings      $uk -onboardingDone YES -screenshotScene settings
+          shot devices       $uk -onboardingDone YES -screenshotScene devices
+          shot pairing       $uk -onboardingDone YES -screenshotScene pairing
+          shot asleep        $uk -onboardingDone YES -screenshotScene asleep -skin woodRadio
+          shot offline       $uk -onboardingDone YES -screenshotScene offline
+          shot no_tv         $uk -onboardingDone YES -screenshotScene empty
+          shot review        $uk -onboardingDone YES -screenshotScene review
           for p in 0 1 2 3 7; do
-            shot onboarding_$p $ru -onboardingDone NO -screenshotScene remote -onboardingPage $p
+            shot onboarding_$p $uk -onboardingDone NO -screenshotScene remote -onboardingPage $p
           done
+          shot ru_remote $ru -onboardingDone YES -screenshotScene remote -skin woodRadio
           shot de_onboarding_3 -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone NO -screenshotScene remote -onboardingPage 3
-          shot de_remote_winter -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone YES -screenshotScene remote -skin snowyRadio
+          shot de_remote -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone YES -screenshotScene remote -skin woodRadio
           ls -la "$out"
           echo "OUT=$out" >> "$GITHUB_ENV"
 

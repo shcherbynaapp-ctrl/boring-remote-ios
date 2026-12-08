@@ -113,7 +113,7 @@ struct ReviewPromptView: View {
                 .onTapGesture(perform: close)
 
             VStack(spacing: 16) {
-                Capsule().fill(Neon.line).frame(width: 38, height: 5).padding(.top, 2)
+                Capsule().fill(Walnut.brass.opacity(0.6)).frame(width: 38, height: 5).padding(.top, 2)
 
                 // The old remote holds up a sign: "Rate the boredom ★★★★★".
                 RemoteWithSign()
@@ -121,11 +121,11 @@ struct ReviewPromptView: View {
 
                 VStack(spacing: 6) {
                     Text(L("Нравится пульт?"))
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundStyle(Neon.ink)
+                        .font(WFont.title(26))
+                        .foregroundStyle(Walnut.cream)
                     Text(L("Ваша оценка очень помогает нам развивать приложение. Это займёт всего пару секунд."))
                         .font(.system(size: 14))
-                        .foregroundStyle(Neon.muted)
+                        .foregroundStyle(Walnut.label)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -140,8 +140,8 @@ struct ReviewPromptView: View {
                         } label: {
                             Image(systemName: "star.fill")
                                 .font(.system(size: 30))
-                                .foregroundStyle(lit ? Color(red: 1, green: 0.8, blue: 0.25) : Color.white.opacity(0.12))
-                                .shadow(color: lit ? Color.yellow.opacity(0.6) : .clear, radius: 8)
+                                .foregroundStyle(lit ? Walnut.amber : Walnut.wellDeep)
+                                .shadow(color: lit ? Walnut.amberGlow.opacity(0.8) : .white.opacity(0.1), radius: lit ? 8 : 0, y: lit ? 0 : 1)
                                 .scaleEffect(i == chosen ? 1.25 : (lit ? 1.05 : 0.9))
                         }
                         .buttonStyle(.plain)
@@ -152,18 +152,13 @@ struct ReviewPromptView: View {
                 .padding(.vertical, 2)
 
                 Button(action: rate) {
-                    Text(L("Оценить"))
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Neon.base)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Capsule().fill(Neon.cyan))
-                        .shadow(color: Neon.cyan.opacity(0.45), radius: 14)
+                    Text(L("Оценить").uppercased(with: appLocale)).tracking(2)
                 }
-                .buttonStyle(SpringPressStyle())
+                .buttonStyle(KeyCapStyle(finish: .cream, height: 46, cornerRadius: 10))
 
                 Button(L("Не сейчас"), action: close)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Neon.muted)
+                    .font(WFont.note(16))
+                    .foregroundStyle(Walnut.labelDim)
                     .padding(.bottom, 4)
             }
             .padding(.horizontal, 24)
@@ -171,10 +166,7 @@ struct ReviewPromptView: View {
             .padding(.bottom, 18)
             .frame(maxWidth: 440)
             .background(
-                RoundedRectangle(cornerRadius: 34, style: .continuous)
-                    .fill(Color(red: 0.06, green: 0.065, blue: 0.11))
-                    .overlay(RoundedRectangle(cornerRadius: 34, style: .continuous)
-                        .stroke(LinearGradient(colors: [Neon.cyan.opacity(0.35), Neon.line], startPoint: .top, endPoint: .bottom)))
+                BrassFrame(cornerRadius: 30)
                     .shadow(color: .black.opacity(0.5), radius: 30, y: 10)
             )
             .padding(.horizontal, 12)
@@ -225,7 +217,7 @@ private struct RemoteWithSign: View {
             VStack(spacing: 0) {
                 VStack(spacing: 2) {
                     Text(L("Оцените скуку"))
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .font(WFont.titleBold(15))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text("★★★★★")

@@ -392,17 +392,30 @@ struct GrumpyTip: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
             GrumpyRemote()
+            // A paper note pinned to the wood with a red pin
             Text(text)
-                .font(.system(size: 13, weight: .medium, design: .serif))
-                .italic()
-                .foregroundStyle(Neon.ink.opacity(0.85))
+                .font(WFont.note(14))
+                .foregroundStyle(Walnut.ink)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.08)))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Neon.line))
+                .padding(.horizontal, 14)
+                .padding(.top, 12)
+                .padding(.bottom, 9)
+                .background(
+                    Rectangle()
+                        .fill(LinearGradient(colors: [Color(red: 0.98, green: 0.95, blue: 0.86), Color(red: 0.90, green: 0.85, blue: 0.72)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .shadow(color: .black.opacity(0.45), radius: 4, x: 1, y: 3)
+                )
+                .overlay(alignment: .top) {
+                    Circle()
+                        .fill(RadialGradient(colors: [Walnut.redLight, Walnut.red], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 6))
+                        .frame(width: 10, height: 10)
+                        .shadow(color: .black.opacity(0.5), radius: 1, y: 1)
+                        .offset(y: -3)
+                }
+                .rotationEffect(.degrees(-1.5))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
