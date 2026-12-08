@@ -48,33 +48,50 @@ struct VolumeDial: View {
     /// Ticks, numbers and the amber volume marker.
     private var scale: some View {
         Canvas { ctx, canvas in
-            let c = CGPoint(x: canvas.width / 2, y: canvas.height / 2)
-            let r1 = size * 0.36, r2 = size * 0.385, r3 = size * 0.40, rText = size * 0.455
-            var ticks = Path(), bigTicks = Path()
-            for i in 0...40 {
-                let a = (-225 + Double(i) * 270 / 40) * .pi / 180
-                let big = i % 4 == 0
-                let outer = big ? r3 : r2
-                var tick = Path()
-                tick.move(to: CGPoint(x: c.x + r1 * cos(a), y: c.y + r1 * sin(a)))
-                tick.addLine(to: CGPoint(x: c.x + outer * cos(a), y: c.y + outer * sin(a)))
-                if big { bigTicks.addPath(tick) } else { ticks.addPath(tick) }
-                if big {
-                    let number = ctx.resolve(Text("\(i / 4)").font(WFont.label(size * 0.06)).foregroundColor(Walnut.label))
-                    ctx.draw(number, at: CGPoint(x: c.x + rText * cos(a), y: c.y + rText * sin(a)))
-                }
-            }
-            ctx.stroke(ticks, with: .color(Walnut.label.opacity(0.85)), lineWidth: 1.2)
-            ctx.stroke(bigTicks, with: .color(Walnut.label), lineWidth: 2.2)
-            // The real volume of the TV
-            let f = min(1, max(0, fraction))
-            let a = (-225 + f * 270) * .pi / 180
-            let p = CGPoint(x: c.x + (r1 - 7) * cos(a), y: c.y + (r1 - 7) * sin(a))
-            ctx.fill(Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)), with: .color(Walnut.amberGlow.opacity(0.35)))
-            ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(Walnut.amber))
+            drawScale(ctx, canvas: canvas)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: fraction)
         .allowsHitTesting(false)
+    }
+
+    /// A point on a circle around `c`; `degrees` is 0 at 3 o'clock, clockwise.
+    private static func point(_ c: CGPoint, _ radius: CGFloat, _ degrees: Double) -> CGPoint {
+        let a: Double = degrees * Double.pi / 180
+        let x: CGFloat = c.x + radius * CGFloat(cos(a))
+        let y: CGFloat = c.y + radius * CGFloat(sin(a))
+        return CGPoint(x: x, y: y)
+    }
+
+    private func drawScale(_ ctx: GraphicsContext, canvas: CGSize) {
+        let c = CGPoint(x: canvas.width / 2, y: canvas.height / 2)
+        let r1: CGFloat = size * 0.36
+        let r2: CGFloat = size * 0.385
+        let r3: CGFloat = size * 0.40
+        let rText: CGFloat = size * 0.455
+        var ticks = Path()
+        var bigTicks = Path()
+        for i in 0...40 {
+            let degrees: Double = -225 + Double(i) * 6.75
+            let big: Bool = i % 4 == 0
+            let outer: CGFloat = big ? r3 : r2
+            var tick = Path()
+            tick.move(to: Self.point(c, r1, degrees))
+            tick.addLine(to: Self.point(c, outer, degrees))
+            if big {
+                bigTicks.addPath(tick)
+                let label = Text(String(i / 4)).font(WFont.label(size * 0.06)).foregroundColor(Walnut.label)
+                ctx.draw(ctx.resolve(label), at: Self.point(c, rText, degrees))
+            } else {
+                ticks.addPath(tick)
+            }
+        }
+        ctx.stroke(ticks, with: .color(Walnut.label.opacity(0.85)), lineWidth: 1.2)
+        ctx.stroke(bigTicks, with: .color(Walnut.label), lineWidth: 2.2)
+        // The real volume of the TV
+        let f: Double = min(1, max(0, fraction))
+        let p = Self.point(c, r1 - 7, -225 + f * 270)
+        ctx.fill(Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)), with: .color(Walnut.amberGlow.opacity(0.35)))
+        ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(Walnut.amber))
     }
 
     private var knob: some View {
@@ -87,10 +104,10 @@ struct VolumeDial: View {
                 let c = CGPoint(x: s.width / 2, y: s.height / 2)
                 var dark = Path(), light = Path()
                 for i in 0..<72 {
-                    let a = Double(i) * 5 * .pi / 180
+                    let degrees = Double(i) * 5
                     var seg = Path()
-                    seg.move(to: CGPoint(x: c.x + r * 0.74 * cos(a), y: c.y + r * 0.74 * sin(a)))
-                    seg.addLine(to: CGPoint(x: c.x + r * 0.89 * cos(a), y: c.y + r * 0.89 * sin(a)))
+                    seg.move(to: Self.point(c, r * 0.74, degrees))
+                    seg.addLine(to: Self.point(c, r * 0.89, degrees))
                     if i % 2 == 0 { dark.addPath(seg) } else { light.addPath(seg) }
                 }
                 ctx.stroke(dark, with: .color(Color(red: 0.12, green: 0.05, blue: 0.02)), lineWidth: 2.2)
@@ -227,7 +244,7 @@ struct BakeliteDPad: View {
             .frame(width: 13, height: 10)
             .rotationEffect(.degrees(sector.angle + 90))
             .shadow(color: lit ? Walnut.amberGlow : .black.opacity(0.6), radius: lit ? 6 : 0, y: lit ? 0 : 1)
-            .offset(x: r * cos(a), y: r * sin(a))
+            .offset(x: r * CGFloat(cos(a)), y: r * CGFloat(sin(a)))
     }
 }
 
