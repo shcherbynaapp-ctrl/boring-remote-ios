@@ -255,7 +255,9 @@ private struct LeverIllustration: View {
                         .animation(.spring(response: 0.6, dampingFraction: 0.35), value: step)
                     Circle().fill(Neon.ink).frame(width: 18, height: 18).offset(y: 9)
                 }
-                .frame(width: 220, height: 110)
+                // Bottom-aligned: the arc's centre (the needle pivot) sits on the bottom edge.
+                .frame(width: 220, height: 110, alignment: .bottom)
+                .padding(.bottom, 12)
                 .overlay(alignment: .trailing) {
                     ZStack(alignment: .top) {
                         Capsule().fill(Color.black.opacity(0.55)).frame(width: 10, height: 70)
