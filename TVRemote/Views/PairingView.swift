@@ -41,7 +41,13 @@ struct PairingView: View {
                                 // The code is Latin hex shown left to right on the TV: keep the cells in that order everywhere.
                                 .environment(\.layoutDirection, .leftToRight)
                             }
-                            VFDText(text: subtitle.uppercased(with: appLocale), size: 11, dim: !statusIsError)
+                            Text(subtitle)
+                                .font(WFont.display(12))
+                                .foregroundStyle(statusIsError ? Walnut.redLight : Walnut.amber)
+                                .shadow(color: Walnut.amberGlow.opacity(0.6), radius: 3)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
                                 .frame(maxWidth: .infinity)
                                 .id(subtitle)
                                 .transition(.opacity)

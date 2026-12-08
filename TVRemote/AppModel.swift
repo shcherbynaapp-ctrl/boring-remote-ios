@@ -63,12 +63,11 @@ final class AppModel: ObservableObject {
         volumeMax = 100
         showDevices = scene == "devices"
         showSettings = scene == "settings"
-        switch scene {
-        case "touchpad": panel = .touchpad
-        case "more", "keyboard": panel = .keyboard
-        case "apps": panel = .apps
-        case "design": panel = .design
-        default: break
+        let panels: [String: RemotePanel] = ["touchpad": .touchpad, "more": .keyboard, "keyboard": .keyboard,
+                                             "apps": .apps, "design": .design]
+        if let panel = panels[scene] {
+            // A sheet set before the window is on screen may not be presented: open it a moment later.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.panel = panel }
         }
         if scene == "offline" {
             connection = .failed(L("Телевизор недоступен. Он включён и в той же Wi-Fi сети?"))

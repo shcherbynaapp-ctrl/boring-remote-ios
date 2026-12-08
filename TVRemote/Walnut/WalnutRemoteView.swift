@@ -76,17 +76,17 @@ struct WalnutRemoteView: View {
         BrassPanel(cornerRadius: 18, screws: false, padding: 7) {
             Button { model.showDevices = true } label: {
                 VFDGlass {
-                    VStack(alignment: .leading, spacing: 7) {
+                    VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 8) {
-                            VFDText(text: L("ТВ") + ": " + (model.current?.name ?? "—"), size: 15)
+                            VFDText(text: L("ТВ") + ": " + (model.current?.name ?? "—"), size: 17)
                             Spacer(minLength: 4)
                             LED(color: statusColor, on: true, size: 9)
                         }
-                        VFDText(text: line2, size: 13, dim: flash == nil && antics.fact == nil)
+                        VFDText(text: line2, size: 15, dim: !model.isConnected)
                             .id(line2)
                             .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                         HStack(spacing: 8) {
-                            VFDText(text: L("Громк.") + " " + (model.muted ? "—" : "\(model.volume)"), size: 13)
+                            VFDText(text: L("Громк.") + " " + (model.muted ? "—" : "\(model.volume)"), size: 15)
                             Spacer(minLength: 4)
                             volumeBars
                         }
@@ -223,23 +223,23 @@ struct WalnutRemoteView: View {
 
     private var topKeys: some View {
         HStack(alignment: .top, spacing: 7) {
-            LabeledKey(label: L("Питание"), finish: .red, ledColor: Walnut.red, ledOn: model.isOn, height: 34, action: power) {
+            LabeledKey(label: L("Питание"), finish: .red, ledColor: Walnut.red, ledOn: model.isOn, height: 34, labelSize: 9.5, labelTracking: 0.8, action: power) {
                 Image(systemName: "power").font(.system(size: 17, weight: .heavy))
             }
             .overlay { if let sparks { SparkBurst().id(sparks).allowsHitTesting(false) } }
-            LabeledKey(label: L("Без звука"), ledColor: Walnut.amber, ledOn: model.muted, height: 34,
+            LabeledKey(label: L("Без звука"), ledColor: Walnut.amber, ledOn: model.muted, height: 34, labelSize: 9.5, labelTracking: 0.8,
                        action: { send(.mute, L("Без звука")) }) {
                 Image(systemName: model.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     .font(.system(size: 15, weight: .bold))
                     .contentTransition(.symbolEffect(.replace))
             }
-            LabeledKey(label: L("Домой"), height: 34, action: { send(.home, L("Домой")) }) {
+            LabeledKey(label: L("Домой"), height: 34, labelSize: 9.5, labelTracking: 0.8, action: { send(.home, L("Домой")) }) {
                 Image(systemName: "house.fill").font(.system(size: 15, weight: .bold))
             }
-            LabeledKey(label: L("Вход"), height: 34, action: { send(.tvInput, L("Вход")) }) {
+            LabeledKey(label: L("Вход"), height: 34, labelSize: 9.5, labelTracking: 0.8, action: { send(.tvInput, L("Вход")) }) {
                 Image(systemName: "tv").font(.system(size: 15, weight: .bold))
             }
-            LabeledKey(label: L("Дизайн"), finish: .dark, ledColor: Walnut.amber, ledOn: true, height: 34,
+            LabeledKey(label: L("Дизайн"), finish: .dark, ledColor: Walnut.amber, ledOn: true, height: 34, labelSize: 9.5, labelTracking: 0.8,
                        action: { model.panel = .design }) {
                 Image(systemName: "paintpalette.fill").font(.system(size: 15, weight: .bold))
             }

@@ -158,11 +158,12 @@ struct EngravedLabel: View {
     let text: String
     var size: CGFloat = 10.5
     var color: Color = Walnut.label
+    var tracking: CGFloat = 1.6
 
     var body: some View {
         Text(text.uppercased(with: appLocale))
             .font(WFont.label(size))
-            .tracking(1.6)
+            .tracking(tracking)
             .foregroundStyle(color)
             .shadow(color: .black.opacity(0.7), radius: 0, y: -1)
             .shadow(color: .white.opacity(0.12), radius: 0, y: 1)
@@ -332,13 +333,15 @@ struct LabeledKey<Icon: View>: View {
     var ledColor: Color? = nil
     var ledOn = false
     var height: CGFloat = 32
+    var labelSize: CGFloat = 10.5
+    var labelTracking: CGFloat = 1.6
     let action: () -> Void
     @ViewBuilder var icon: Icon
     @State private var blink = false
 
     var body: some View {
         VStack(spacing: 5) {
-            EngravedLabel(text: label)
+            EngravedLabel(text: label, size: labelSize, tracking: labelTracking)
             Button(action: action) { icon }
                 .buttonStyle(KeyCapStyle(finish: finish, height: height, onPress: { p in
                     if p { blink = true } else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { blink = false } }
