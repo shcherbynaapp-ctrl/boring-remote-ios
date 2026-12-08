@@ -27,8 +27,8 @@ enum ReviewPolicy {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
     }
 
-    /// App Store Apple ID of Universal TV Remote: Smart (com.atv.universalremote).
-    static let appStoreID = "6844059951"
+    /// App Store Apple ID of Boring Remote (com.atv.boringremote).
+    static let appStoreID = "6844475501"
 
     /// Opens the "Write a review" page in the App Store. Unlike requestReview(),
     /// iOS never silently ignores this, so it is what a "Rate the app" button should use.

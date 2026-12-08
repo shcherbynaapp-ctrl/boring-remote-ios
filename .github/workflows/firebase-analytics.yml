@@ -21,7 +21,7 @@ jobs:
     env:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
-      BUNDLE_ID: com.atv.universalremote
+      BUNDLE_ID: com.atv.boringremote
       GA_PROPERTY_ID: "567563464"
     steps:
       - uses: actions/checkout@v4

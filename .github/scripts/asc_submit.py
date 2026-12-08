@@ -52,7 +52,7 @@ def items(path):
 
 
 problems = []
-bundle = os.environ.get("BUNDLE_ID", "com.atv.universalremote")
+bundle = os.environ.get("BUNDLE_ID", "com.atv.boringremote")
 app = call("GET", f"/v1/apps?filter[bundleId]={bundle}")["data"][0]
 aid = app["id"]
 

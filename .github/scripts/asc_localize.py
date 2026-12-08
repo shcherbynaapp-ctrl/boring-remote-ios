@@ -105,7 +105,7 @@ def marketing_version():
 def main():
     cfg = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "appstore", "locales.json")))
     only = {x.strip().lower() for x in os.environ.get("ONLY", "").split(",") if x.strip()}
-    bundle = os.environ.get("BUNDLE_ID") or "com.atv.universalremote"
+    bundle = os.environ.get("BUNDLE_ID") or "com.atv.boringremote"
 
     apps = call("GET", f"/apps?filter[bundleId]={bundle}")["data"]
     if not apps:

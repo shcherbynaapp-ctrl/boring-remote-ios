@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the framed App Store screenshots for every language.
 
-Puts each raw app screenshot into the green screen of the violet/orange phone
+Puts each raw app screenshot into the green screen of the walnut/amber phone
 template (appstore/screenshots/template.png, drawn by brand_assets.py) and writes the headline above it, using
 appstore/screenshots/headlines.json. Fonts: Inter Display Bold for Latin,
 Cyrillic, Greek and Vietnamese; Noto Sans for CJK, Arabic, Hebrew, Thai and
@@ -175,7 +175,7 @@ def draw_title(img, title, script, top_limit, base=None):
             x = (W - width) / 2
             y = offset + i * size * gap
             for font, piece, kw, w in parts:
-                fill = 255 if drawer is td else "white"
+                fill = 255 if drawer is td else (0xFF, 0xF1, 0xD6)
                 drawer.text((x, y), piece, font=font, fill=fill, anchor="ls",
                             stroke_fill=fill if "stroke_width" in kw else None, **kw)
                 x += w
