@@ -12,6 +12,8 @@ struct SettingsView: View {
     @AppStorage("touchSensitivityLevel") private var touchLevel = 0.5
     @AppStorage("accent") private var accent = Accent.violet.rawValue
     @AppStorage("reduceMotion") private var reduceMotion = false
+    @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
+    @AppStorage(FeedbackEngine.soundKey) private var clickSound = true
     @AppStorage("onboardingDone") private var onboardingDone = true
 
     @State private var appeared = false
@@ -76,6 +78,11 @@ struct SettingsView: View {
                       subtitle: L("Боковые кнопки телефона меняют громкость ТВ"),
                       isOn: $volumeButtons)
             RowDivider()
+            ToggleRow(icon: "speaker.wave.1.fill", tint: Color.orange,
+                      title: L("Звук щелчков"),
+                      subtitle: L("Не звучит в беззвучном режиме и не прерывает музыку"),
+                      isOn: $clickSound)
+            RowDivider()
             ToggleRow(icon: "iphone.radiowaves.left.and.right", tint: Neon.violet,
                       title: L("Вибро-отклик"), subtitle: nil, isOn: $model.hapticsOn)
             if model.hapticsOn {
@@ -125,6 +132,13 @@ struct SettingsView: View {
 
     private var look: some View {
         SettingsSection(title: L("Оформление")) {
+            VStack(alignment: .leading, spacing: 10) {
+                RowTitle(icon: "dial.medium.fill", tint: Color.orange, title: L("Скин пульта"), subtitle: nil)
+                SegmentedPicker(options: SkinID.allCases.map { ($0.rawValue, $0.title) }, selection: $skin)
+                    .padding(.leading, 46)
+                    .onChange(of: skin) { _ in FeedbackEngine.shared.play(.toggle) }
+            }
+            RowDivider()
             VStack(alignment: .leading, spacing: 12) {
                 RowTitle(icon: "paintpalette.fill", tint: Neon.violet, title: L("Цвет неона"), subtitle: nil)
                 AccentPicker(selection: $accent)

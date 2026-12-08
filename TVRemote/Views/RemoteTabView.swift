@@ -1,6 +1,18 @@
 import SwiftUI
 
 struct RemoteTabView: View {
+    @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
+
+    var body: some View {
+        switch SkinID(rawValue: skin) ?? SkinStore.defaultSkin {
+        case .woodRadio: WoodRemoteView()
+        case .neon: NeonRemoteView()
+        }
+    }
+}
+
+/// The original neon remote, kept as the "Neon" skin.
+struct NeonRemoteView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.compactLayout) private var compact
 
