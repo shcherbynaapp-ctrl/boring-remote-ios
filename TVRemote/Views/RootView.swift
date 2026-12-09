@@ -15,10 +15,16 @@ struct RootView: View {
         ZStack {
             WalnutBackground()
 
-            WalnutRemoteView(snowy: SkinID(rawValue: skin) == .snowyRadio)
-                .padding(.horizontal, 10)
-                .padding(.top, 4)
-                .padding(.bottom, 4)
+            Group {
+                if SkinID(rawValue: skin) == .plush {
+                    PlushRemoteView()
+                } else {
+                    WalnutRemoteView(snowy: SkinID(rawValue: skin) == .snowyRadio)
+                        .padding(.horizontal, 10)
+                        .padding(.top, 4)
+                        .padding(.bottom, 4)
+                }
+            }
                 .id(skin)
                 .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity), removal: .opacity))
                 .saturation(model.isConnected ? 1 : 0.6)

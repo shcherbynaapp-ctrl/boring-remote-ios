@@ -91,6 +91,7 @@ jobs:
           ru="-AppleLanguages (ru) -AppleLocale ru_RU"
           shot remote        $uk -onboardingDone YES -screenshotScene remote -skin woodRadio
           shot remote_winter $uk -onboardingDone YES -screenshotScene remote -skin snowyRadio
+          shot remote_plush  $uk -onboardingDone YES -screenshotScene remote -skin plush
           shot touchpad      $uk -onboardingDone YES -screenshotScene touchpad -skin woodRadio
           shot keyboard      $uk -onboardingDone YES -screenshotScene keyboard
           shot apps          $uk -onboardingDone YES -screenshotScene apps
