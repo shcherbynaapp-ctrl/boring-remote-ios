@@ -62,6 +62,7 @@ struct WalnutRemoteView: View {
             display.frame(height: 112)
             mainPanel.frame(height: 494)
             switches.frame(height: 92)
+                .modifier(SnowIf(on: snowy, cornerRadius: 18, seed: 11))
         }
         .overlay {
             if snowy && !Motion.reduced {
@@ -107,12 +108,14 @@ struct WalnutRemoteView: View {
             .accessibilityLabel(L("Выбрать ТВ"))
             .accessibilityValue(statusText)
         }
-        .overlay(alignment: .top) {
+        .overlay(alignment: .bottom) {
+            // Holiday lights hang from the bottom of the display, in the gap above the keys.
             if snowy {
-                SnowCap().fill(WoodSkin.snow).frame(height: 12).padding(.horizontal, 8).offset(y: -5)
+                Garland().padding(.horizontal, 26).offset(y: 12)
                     .allowsHitTesting(false).accessibilityHidden(true)
             }
         }
+        .modifier(SnowIf(on: snowy, cornerRadius: 18, seed: 3))
         .overlay(alignment: .topTrailing) {
             // No TV yet: a spider has had time to weave a web in the corner.
             if model.current == nil {
@@ -184,9 +187,11 @@ struct WalnutRemoteView: View {
                         .overlay {
                             if let spring { FlyingSpring().id(spring).allowsHitTesting(false) }
                         }
-                        .overlay(alignment: .top) {
+                        .overlay {
                             if snowy {
-                                SnowCap().fill(WoodSkin.snow).frame(width: 96, height: 13).offset(y: 34)
+                                KnobSnow(radius: 206 * 0.33)
+                                    .fill(LinearGradient(colors: [.white, WoodSkin.snowShade], startPoint: .top, endPoint: .center))
+                                    .shadow(color: Color(red: 0.1, green: 0.15, blue: 0.3).opacity(0.4), radius: 2, y: 2)
                                     .allowsHitTesting(false).accessibilityHidden(true)
                             }
                         }
@@ -202,17 +207,7 @@ struct WalnutRemoteView: View {
                     .frame(maxHeight: .infinity)
             }
         }
-        .overlay(alignment: .top) {
-            if snowy {
-                VStack(spacing: 0) {
-                    SnowCap().fill(WoodSkin.snow).frame(height: 14)
-                    Garland().padding(.horizontal, 22).offset(y: -6)
-                }
-                .offset(y: -4)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            }
-        }
+        .modifier(SnowIf(on: snowy, cornerRadius: 22, seed: 5))
         .overlay {
             if antics.asleep {
                 SleepOverlay { antics.wake() }
@@ -371,5 +366,20 @@ struct SeededRandom {
     mutating func next() -> CGFloat {
         state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
         return CGFloat((state >> 33) % 10_000) / 10_000
+    }
+}
+
+/// Adds a snow drift on top of a panel only in the winter design.
+private struct SnowIf: ViewModifier {
+    let on: Bool
+    let cornerRadius: CGFloat
+    let seed: UInt64
+
+    func body(content: Content) -> some View {
+        if on {
+            content.snowDrift(cornerRadius: cornerRadius, seed: seed)
+        } else {
+            content
+        }
     }
 }
