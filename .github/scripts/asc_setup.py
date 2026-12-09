@@ -241,9 +241,17 @@ def testflight():
         except RuntimeError as e:
             print("Direct assignment refused, inviting by e-mail instead:", str(e).split("detail")[-1][:80])
             a = t["attributes"]
-            call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": {
-                "email": a.get("email"), "firstName": a.get("firstName"), "lastName": a.get("lastName")},
-                "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": grp["id"]}]}}}})
+            try:
+                call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": {
+                    "email": a.get("email"), "firstName": a.get("firstName"), "lastName": a.get("lastName")},
+                    "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": grp["id"]}]}}}})
+            except RuntimeError as e:
+                if "HTTP 409" not in str(e):
+                    raise
+                # 409 STATE_ERROR "Tester(s) cannot be assigned": the tester is already invited,
+                # or Apple is still processing a build. Not fatal: run this workflow again later.
+                print(f"::warning::Tester {mask(a.get('email') or '')} cannot be assigned right now "
+                      f"(already invited or a build is still processing). Run App Store setup again later.")
     print(f"Testers in group: {len(have) + len(new)} (added {len(new)})")
 
 
