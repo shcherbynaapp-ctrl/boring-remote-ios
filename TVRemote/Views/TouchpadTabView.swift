@@ -8,51 +8,45 @@ struct TouchpadTabView: View {
     private var sensitivity: Double { 0.5 * pow(100, level) }
 
     var body: some View {
-        VStack(spacing: 14) {
-            // Swipes are physical directions on the TV: never mirror them in right-to-left languages.
-            TouchSurface(sensitivity: sensitivity)
-                .environment(\.layoutDirection, .leftToRight)
-
-            GlassCard {
-                VStack(spacing: 8) {
+        VStack(spacing: 12) {
+            BrassPanel(cornerRadius: 16, screws: false, padding: 6) {
+                VFDGlass {
                     HStack {
-                        Image(systemName: "tortoise")
-                            .foregroundStyle(Neon.muted)
-                        Slider(value: $level, in: 0...1) { editing in
-                            if !editing { Haptics.tap(enabled: model.hapticsOn) }
-                        }
-                        .tint(Neon.cyan)
-                        Image(systemName: "hare")
-                            .foregroundStyle(Neon.muted)
+                        VFDText(text: L("Тачпад").uppercased(with: appLocale), size: 14)
+                        Spacer(minLength: 8)
+                        VFDText(text: L("Чувствительность").uppercased(with: appLocale) + " "
+                                + String(format: sensitivity < 10 ? "%.1f×" : "%.0f×", sensitivity), size: 13)
+                            .fixedSize()
                     }
-                    HStack {
-                        Text(L("Чувствительность"))
-                        Spacer()
-                        Text(String(format: sensitivity < 10 ? "%.1f×" : "%.0f×", sensitivity))
-                            .monospacedDigit()
-                            .foregroundStyle(Neon.cyan)
-                            .contentTransition(.numericText())
-                            .animation(.snappy, value: sensitivity)
-                    }
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Neon.muted)
+                    .frame(maxHeight: .infinity)
                 }
             }
+            .frame(height: 58)
 
-            HStack(spacing: 10) {
-                media(.rewind, "backward.fill")
-                media(.playPause, "playpause.fill", glow: Neon.magenta)
-                media(.fastForward, "forward.fill")
-                media(.tvInput, "rectangle.portrait.and.arrow.right")
+            BrassPanel(cornerRadius: 22, padding: 12) {
+                VStack(spacing: 14) {
+                    // Swipes are physical directions on the TV: never mirror them in right-to-left languages.
+                    TouchSurface(sensitivity: sensitivity)
+                        .environment(\.layoutDirection, .leftToRight)
+                    BrassSlider(value: $level, left: L("Медленно"), right: L("Быстро"))
+                        .padding(.horizontal, 4)
+                    HStack(alignment: .top, spacing: 10) {
+                        media(.rewind, "backward.fill", L("Назад"))
+                        media(.playPause, "playpause.fill", L("Пауза"), finish: .red)
+                        media(.fastForward, "forward.fill", L("Вперёд"))
+                        media(.tvInput, "arrow.right.to.line", L("Вход"))
+                    }
+                    // Playback controls keep their order in every language (Apple HIG).
+                    .environment(\.layoutDirection, .leftToRight)
+                }
             }
-            // Playback controls keep their order in every language (Apple HIG).
-            .environment(\.layoutDirection, .leftToRight)
         }
     }
 
-    private func media(_ key: TVKey, _ icon: String, glow: Color = Neon.cyan) -> some View {
-        Button { model.press(key) } label: { Image(systemName: icon) }
-            .buttonStyle(GlassKeyStyle(glow: glow))
+    private func media(_ key: TVKey, _ icon: String, _ label: String, finish: KeyFinish = .cream) -> some View {
+        LabeledKey(label: label, finish: finish, height: 36, action: { model.press(key, haptic: false) }) {
+            Image(systemName: icon).font(.system(size: 16, weight: .heavy))
+        }
     }
 }
 
@@ -80,15 +74,14 @@ struct TouchSurface: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(Neon.panel)
-                .overlay(GridPattern().stroke(Color.white.opacity(0.04), lineWidth: 1).clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .stroke(LinearGradient(colors: [Neon.cyan.opacity(glow ? 0.6 : 0.15), Neon.magenta.opacity(glow ? 0.6 : 0.15)],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.2)
-                )
-                .shadow(color: Neon.cyan.opacity(glow ? 0.35 : 0), radius: 20)
+            // A bakelite screen in a brass bezel; it glows amber while touched.
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(RadialGradient(colors: [Color(red: 0.32, green: 0.19, blue: 0.11), Walnut.bakelite, Color(red: 0.12, green: 0.05, blue: 0.02)],
+                                     center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: 320))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.black.opacity(0.6), lineWidth: 8).blur(radius: 6)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Walnut.brassGradient, lineWidth: 3))
+                .shadow(color: Walnut.amberGlow.opacity(glow ? 0.45 : 0), radius: 16)
 
             ForEach(trail) { dot in
                 TrailView().position(dot.point)
@@ -96,9 +89,9 @@ struct TouchSurface: View {
 
             if let hint {
                 Text(hint)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Neon.cyan)
-                    .shadow(color: Neon.cyan, radius: 8)
+                    .font(WFont.display(15))
+                    .foregroundStyle(Walnut.amber)
+                    .shadow(color: Walnut.amberGlow, radius: 8)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(Color.black.opacity(0.4)))
@@ -108,14 +101,15 @@ struct TouchSurface: View {
                     .padding(.top, 14)
             }
 
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 Image(systemName: "hand.point.up.left")
-                    .font(.system(size: 26))
-                Text(L("Свайп — стрелки · Тап — OK · Удержание — долгое OK"))
-                    .font(.system(size: 12))
+                    .font(.system(size: 24))
+                Text(L("Свайп — стрелки · Тап — OK · Удержание — долгое OK").uppercased(with: appLocale))
+                    .font(WFont.label(11))
+                    .tracking(1.5)
                     .multilineTextAlignment(.center)
             }
-            .foregroundStyle(Neon.muted.opacity(0.8))
+            .foregroundStyle(Walnut.labelDim.opacity(0.7))
             .opacity(trail.isEmpty ? 1 : 0.2)
             .animation(.easeInOut(duration: 0.3), value: trail.isEmpty)
             .padding()
@@ -214,23 +208,11 @@ private struct TrailView: View {
     @State private var fade = false
     var body: some View {
         Circle()
-            .fill(RadialGradient(colors: [Neon.magenta, Neon.violet.opacity(0)], center: .center, startRadius: 0, endRadius: 24))
+            .fill(RadialGradient(colors: [Walnut.amber, Walnut.amberGlow.opacity(0)], center: .center, startRadius: 0, endRadius: 24))
             .frame(width: 48, height: 48)
             .scaleEffect(fade ? 0.2 : 1)
             .opacity(fade ? 0 : 0.9)
             .allowsHitTesting(false)
             .onAppear { withAnimation(.easeOut(duration: 0.55)) { fade = true } }
-    }
-}
-
-private struct GridPattern: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let step: CGFloat = 28
-        var x: CGFloat = 0
-        while x < rect.width { path.move(to: CGPoint(x: x, y: 0)); path.addLine(to: CGPoint(x: x, y: rect.height)); x += step }
-        var y: CGFloat = 0
-        while y < rect.height { path.move(to: CGPoint(x: 0, y: y)); path.addLine(to: CGPoint(x: rect.width, y: y)); y += step }
-        return path
     }
 }

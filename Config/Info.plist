@@ -10,6 +10,14 @@
 	<array>
 		<string>_androidtvremote2._tcp</string>
 	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Oswald-SemiBold.ttf</string>
+		<string>Oswald-Medium.ttf</string>
+		<string>PlayfairDisplay-Black.ttf</string>
+		<string>PlayfairDisplay-Bold.ttf</string>
+		<string>PlayfairDisplay-SemiBoldItalic.ttf</string>
+	</array>
 	<key>UIUserInterfaceStyle</key>
 	<string>Dark</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

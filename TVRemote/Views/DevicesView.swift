@@ -11,24 +11,24 @@ struct DevicesView: View {
 
     var body: some View {
         ZStack {
-            NeonBackground()
+            WalnutBackground()
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L("Телевизоры"))
-                                .font(.system(size: 30, weight: .bold, design: .rounded))
-                                .foregroundStyle(Neon.ink)
+                                .font(WFont.title(30))
+                                .foregroundStyle(Walnut.cream)
                             Text(L("Ищу Android TV в вашей Wi-Fi сети"))
-                                .font(.system(size: 14))
-                                .foregroundStyle(Neon.muted)
+                                .font(WFont.note(15))
+                                .foregroundStyle(Walnut.labelDim)
                         }
                         Spacer()
                         if model.current != nil {
                             Button { dismiss() } label: {
                                 Image(systemName: "xmark").font(.system(size: 15, weight: .bold))
                             }
-                            .buttonStyle(GlassKeyStyle(cornerRadius: 20, height: 40))
+                            .buttonStyle(KeyCapStyle(finish: .dark, height: 34))
                             .frame(width: 40)
                         }
                     }
@@ -37,6 +37,12 @@ struct DevicesView: View {
                     RadarView(active: discovery.isSearching)
                         .frame(height: 190)
                         .frame(maxWidth: .infinity)
+                        .overlay(alignment: .topTrailing) {
+                            // Nobody here yet: a spider has woven a web in the corner.
+                            if discovery.devices.isEmpty && model.savedTVs.isEmpty {
+                                SpiderWeb().offset(x: 18, y: -10).transition(.opacity)
+                            }
+                        }
 
                     if let error = discovery.errorText ?? errorText {
                         Text(error)
@@ -79,13 +85,13 @@ struct DevicesView: View {
                         TextField("", text: $manualIP, prompt: Text(L("Например 192.168.1.34")).foregroundColor(Neon.muted))
                             .keyboardType(.decimalPad)
                             .focused($ipFocused)
-                            .font(.system(size: 16))
-                            .foregroundStyle(Neon.ink)
+                            .font(WFont.display(16))
+                            .foregroundStyle(Walnut.amber)
                             .padding(.horizontal, 14)
                             .frame(height: 50)
-                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.35)))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(ipFocused ? Neon.cyan : Neon.line, lineWidth: ipFocused ? 1.5 : 1))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(red: 0.09, green: 0.03, blue: 0.0)))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Walnut.brassGradient, lineWidth: ipFocused ? 2.5 : 1.5))
                         Button("OK") {
                             let ip = manualIP.trimmingCharacters(in: .whitespaces)
                             guard !ip.isEmpty else { return }
@@ -142,7 +148,7 @@ struct DeviceRow: View {
                 }
                 .frame(width: 42, height: 42)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Neon.ink).lineLimit(1)
+                    Text(name).font(WFont.titleBold(17)).foregroundStyle(Walnut.cream).lineLimit(1)
                     Text(detail).font(.system(size: 12)).foregroundStyle(Neon.muted)
                 }
                 Spacer()
@@ -155,9 +161,9 @@ struct DeviceRow: View {
                 }
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Neon.panel))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(selected ? Neon.cyan.opacity(0.5) : Neon.line))
+            .background(BrassFrame(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(Walnut.amber.opacity(selected ? 0.8 : 0), lineWidth: 2))
         }
         .buttonStyle(SpringPressStyle())
     }

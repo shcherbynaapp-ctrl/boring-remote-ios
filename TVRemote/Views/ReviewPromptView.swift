@@ -113,27 +113,19 @@ struct ReviewPromptView: View {
                 .onTapGesture(perform: close)
 
             VStack(spacing: 16) {
-                Capsule().fill(Neon.line).frame(width: 38, height: 5).padding(.top, 2)
+                Capsule().fill(Walnut.brass.opacity(0.6)).frame(width: 38, height: 5).padding(.top, 2)
 
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(LinearGradient(colors: [Color(red: 0.1, green: 0.1, blue: 0.2), Neon.base], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 68, height: 68)
-                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Neon.cyan.opacity(0.45)))
-                        .shadow(color: Neon.cyan.opacity(0.35), radius: 16)
-                    Image(systemName: "av.remote")
-                        .font(.system(size: 30, weight: .medium))
-                        .foregroundStyle(LinearGradient(colors: [Neon.cyan, Neon.magenta], startPoint: .top, endPoint: .bottom))
-                }
-                .scaleEffect(appeared ? 1 : 0.6)
+                // The old remote holds up a sign: "Rate the boredom ★★★★★".
+                RemoteWithSign()
+                    .scaleEffect(appeared ? 1 : 0.6)
 
                 VStack(spacing: 6) {
                     Text(L("Нравится пульт?"))
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundStyle(Neon.ink)
+                        .font(WFont.title(26))
+                        .foregroundStyle(Walnut.cream)
                     Text(L("Ваша оценка очень помогает нам развивать приложение. Это займёт всего пару секунд."))
                         .font(.system(size: 14))
-                        .foregroundStyle(Neon.muted)
+                        .foregroundStyle(Walnut.label)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -148,8 +140,8 @@ struct ReviewPromptView: View {
                         } label: {
                             Image(systemName: "star.fill")
                                 .font(.system(size: 30))
-                                .foregroundStyle(lit ? Color(red: 1, green: 0.8, blue: 0.25) : Color.white.opacity(0.12))
-                                .shadow(color: lit ? Color.yellow.opacity(0.6) : .clear, radius: 8)
+                                .foregroundStyle(lit ? Walnut.amber : Walnut.wellDeep)
+                                .shadow(color: lit ? Walnut.amberGlow.opacity(0.8) : .white.opacity(0.1), radius: lit ? 8 : 0, y: lit ? 0 : 1)
                                 .scaleEffect(i == chosen ? 1.25 : (lit ? 1.05 : 0.9))
                         }
                         .buttonStyle(.plain)
@@ -160,18 +152,13 @@ struct ReviewPromptView: View {
                 .padding(.vertical, 2)
 
                 Button(action: rate) {
-                    Text(L("Оценить"))
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Neon.base)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Capsule().fill(Neon.cyan))
-                        .shadow(color: Neon.cyan.opacity(0.45), radius: 14)
+                    Text(L("Оценить").uppercased(with: appLocale)).tracking(2)
                 }
-                .buttonStyle(SpringPressStyle())
+                .buttonStyle(KeyCapStyle(finish: .cream, height: 46, cornerRadius: 10))
 
                 Button(L("Не сейчас"), action: close)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Neon.muted)
+                    .font(WFont.note(16))
+                    .foregroundStyle(Walnut.labelDim)
                     .padding(.bottom, 4)
             }
             .padding(.horizontal, 24)
@@ -179,10 +166,7 @@ struct ReviewPromptView: View {
             .padding(.bottom, 18)
             .frame(maxWidth: 440)
             .background(
-                RoundedRectangle(cornerRadius: 34, style: .continuous)
-                    .fill(Color(red: 0.06, green: 0.065, blue: 0.11))
-                    .overlay(RoundedRectangle(cornerRadius: 34, style: .continuous)
-                        .stroke(LinearGradient(colors: [Neon.cyan.opacity(0.35), Neon.line], startPoint: .top, endPoint: .bottom)))
+                BrassFrame(cornerRadius: 30)
                     .shadow(color: .black.opacity(0.5), radius: 30, y: 10)
             )
             .padding(.horizontal, 12)
@@ -217,5 +201,44 @@ struct ReviewPromptView: View {
         finished = true
         withAnimation(.spring(response: 0.4, dampingFraction: 0.9)) { appeared = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: onLater)
+    }
+}
+
+/// A little wooden remote holding up a sign "Rate the boredom ★★★★★". Only the picture
+/// changed: the rating logic (ReviewPolicy, RATING.md) stays exactly the same.
+private struct RemoteWithSign: View {
+    @State private var wave = false
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 0) {
+            GrumpyRemote()
+                .scaleEffect(1.2, anchor: .bottom)
+                .padding(.trailing, 2)
+            VStack(spacing: 0) {
+                VStack(spacing: 2) {
+                    Text(L("Оцените скуку"))
+                        .font(WFont.titleBold(15))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text("★★★★★")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color(red: 0.85, green: 0.45, blue: 0.05))
+                }
+                .foregroundStyle(WoodSkin.ink)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .frame(maxWidth: 200)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(WoodSkin.cream))
+                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(WoodSkin.brassDark, lineWidth: 2))
+                Rectangle().fill(Doodle.stick).frame(width: 4, height: 18)
+            }
+            .rotationEffect(.degrees(wave ? 4 : -4), anchor: .bottom)
+        }
+        .frame(height: 78)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !Motion.reduced else { return }
+            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { wave = true }
+        }
     }
 }

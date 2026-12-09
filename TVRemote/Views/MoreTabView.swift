@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct MoreTabView: View {
+    /// Which half to show: the keyboard with digits and extra keys, or the apps.
+    var section: RemotePanel = .keyboard
     @EnvironmentObject var model: AppModel
     @State private var text = ScreenshotMode.isOn ? "lofi music" : ""
     @State private var sentPulse = false
@@ -13,45 +15,50 @@ struct MoreTabView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                SectionLabel(text: L("Клавиатура"))
-                keyboard.stagger(0, appeared)
-                keyboardHint
-
-                SectionLabel(text: L("Приложения"))
-                LazyVGrid(columns: columns, spacing: 10) {
-                    ForEach(Array(TVApp.all.enumerated()), id: \.element.id) { index, app in
-                        AppTile(app: app).stagger(index + 1, appeared)
-                    }
-                }
-
-                SectionLabel(text: L("Цифры"))
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
-                    ForEach([TVKey.num1, .num2, .num3, .num4, .num5, .num6, .num7, .num8, .num9, .num0], id: \.rawValue) { key in
-                        Button { model.press(key) } label: {
-                            Text("\(key.rawValue - TVKey.num0.rawValue)")
-                                .font(.system(size: 18, weight: .semibold, design: .rounded))
+                if section == .apps {
+                    GlassCard {
+                        LazyVGrid(columns: columns, spacing: 14) {
+                            ForEach(Array(TVApp.all.enumerated()), id: \.element.id) { index, app in
+                                AppTile(app: app).stagger(index, appeared)
+                            }
                         }
-                        .buttonStyle(GlassKeyStyle(cornerRadius: 14, height: 44))
                     }
-                }
-                // Digits keep the 1…0 order like a phone keypad, also in right-to-left languages.
-                .environment(\.layoutDirection, .leftToRight)
-                .stagger(9, appeared)
+                } else {
+                    keyboard.stagger(0, appeared)
+                    keyboardHint
 
-                SectionLabel(text: L("Кнопки"))
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
-                    extra(.settings, "gearshape", L("Настройки ТВ"))
-                    extra(.assistant, "mic", L("Ассистент"))
-                    extra(.guide, "list.bullet.rectangle", L("Гид"))
-                    extra(.info, "info.circle", L("Инфо"))
-                    extra(.captions, "captions.bubble", L("Субтитры"))
-                    extra(.search, "magnifyingglass", L("Поиск"))
-                    extra(.previous, "backward.end.fill", L("Пред."))
-                    extra(.next, "forward.end.fill", L("След."))
-                }
-                .stagger(10, appeared)
+                    SectionLabel(text: L("Цифры"))
+                    GlassCard {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+                            ForEach([TVKey.num1, .num2, .num3, .num4, .num5, .num6, .num7, .num8, .num9, .num0], id: \.rawValue) { key in
+                                Button { model.press(key, haptic: false) } label: {
+                                    Text("\(key.rawValue - TVKey.num0.rawValue)").font(WFont.label(19))
+                                }
+                                .buttonStyle(KeyCapStyle(finish: .cream, height: 38))
+                            }
+                        }
+                        // Digits keep the 1…0 order like a phone keypad, also in right-to-left languages.
+                        .environment(\.layoutDirection, .leftToRight)
+                    }
+                    .stagger(1, appeared)
 
+                    SectionLabel(text: L("Кнопки"))
+                    GlassCard {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 12) {
+                            extra(.settings, "gearshape.fill", L("Настройки ТВ"))
+                            extra(.assistant, "mic.fill", L("Ассистент"))
+                            extra(.guide, "list.bullet.rectangle", L("Гид"))
+                            extra(.info, "info", L("Инфо"))
+                            extra(.captions, "captions.bubble.fill", L("Субтитры"))
+                            extra(.search, "magnifyingglass", L("Поиск"))
+                            extra(.previous, "backward.end.fill", L("Пред."))
+                            extra(.next, "forward.end.fill", L("След."))
+                        }
+                    }
+                    .stagger(2, appeared)
+                }
             }
+            .padding(.horizontal, 14)
             .padding(.bottom, 12)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -60,18 +67,20 @@ struct MoreTabView: View {
 
     private var keyboard: some View {
         HStack(spacing: 8) {
-            TextField("", text: $text, prompt: Text(L("Текст для поиска на ТВ")).foregroundColor(Neon.muted))
-                .font(.system(size: 16))
-                .foregroundStyle(Neon.ink)
+            TextField("", text: $text, prompt: Text(L("Текст для поиска на ТВ")).foregroundColor(Walnut.amber.opacity(0.35)))
+                .font(WFont.display(16))
+                .foregroundStyle(Walnut.amber)
+                .tint(Walnut.amber)
                 .focused($typing)
                 .submitLabel(.send)
                 .onSubmit(send)
                 .padding(.horizontal, 14)
                 .frame(height: 50)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.35)))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(red: 0.09, green: 0.03, blue: 0.0)))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(typing ? Neon.cyan : Neon.line, lineWidth: typing ? 1.5 : 1)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Walnut.brassGradient, lineWidth: typing ? 2.5 : 1.5)
                 )
                 .shadow(color: Neon.cyan.opacity(typing ? 0.4 : 0), radius: 12)
                 .animation(.easeInOut(duration: 0.25), value: typing)
@@ -93,8 +102,8 @@ struct MoreTabView: View {
 
     private var keyboardHint: some View {
         Text(hint ?? L("Откройте поиск на ТВ, напишите текст и отправьте его. Кнопка ⏎ подтверждает поиск."))
-            .font(.system(size: 12))
-            .foregroundStyle(hint == nil ? Neon.muted : Neon.magenta)
+            .font(WFont.note(13))
+            .foregroundStyle(hint == nil ? Walnut.labelDim : Walnut.redLight)
             .frame(maxWidth: .infinity, alignment: .leading)
             .animation(.easeInOut, value: hint)
     }
@@ -115,13 +124,9 @@ struct MoreTabView: View {
     }
 
     private func extra(_ key: TVKey, _ icon: String, _ title: String) -> some View {
-        Button { model.press(key) } label: {
-            VStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 18))
-                Text(title).font(.system(size: 10, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
-            }
+        LabeledKey(label: title, finish: .dark, height: 34, action: { model.press(key, haptic: false) }) {
+            Image(systemName: icon).font(.system(size: 15, weight: .bold))
         }
-        .buttonStyle(GlassKeyStyle(cornerRadius: 16, height: 60))
     }
 
 }
@@ -146,10 +151,13 @@ struct AppTile: View {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .stroke(LinearGradient(colors: [Color.white.opacity(0.35), Color.white.opacity(0.05)], startPoint: .top, endPoint: .bottom))
                     )
-                    .shadow(color: app.colors[0].opacity(0.45), radius: 10, y: 4)
-                Text(app.name)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Neon.muted)
+                    .padding(3)
+                    .background(RoundedRectangle(cornerRadius: 21, style: .continuous).fill(Walnut.brassGradient))
+                    .shadow(color: .black.opacity(0.5), radius: 5, y: 4)
+                Text(app.name.uppercased(with: appLocale))
+                    .font(WFont.label(10))
+                    .tracking(0.8)
+                    .foregroundStyle(Walnut.label)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

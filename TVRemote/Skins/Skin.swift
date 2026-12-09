@@ -1,20 +1,31 @@
 import SwiftUI
 
-/// A skin is the whole look and feel of the remote: materials, colours, button
-/// shapes, click sounds and vibration patterns. New skins are added here and
-/// drawn by their own view in RemoteTabView.
+/// A design is the whole look and feel of the remote: materials, colours, key
+/// shapes, click sounds and vibration. New designs are added here and drawn by
+/// their own view in RootView.
 enum SkinID: String, CaseIterable, Identifiable {
     case woodRadio
-    case neon
+    case snowyRadio
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .woodRadio: return L("Деревянное радио")
-        case .neon: return L("Неон")
+        case .woodRadio: return L("Орех")
+        case .snowyRadio: return L("Зимний орех")
         }
     }
+
+    /// How boring this design is, shown in Settings and in the design picker.
+    var boredom: String {
+        switch self {
+        case .woodRadio: return L("Очень скучно")
+        case .snowyRadio: return L("Скучно до слёз")
+        }
+    }
+
+    /// Designs that are drawn but not built yet.
+    static let comingSoon: [String] = [L("Металлический Hi-Fi"), L("Пластик 80-х"), L("Неон")]
 }
 
 /// Remembers the chosen skin. Views read it with @AppStorage(SkinStore.key).
@@ -23,6 +34,7 @@ enum SkinStore {
     static let defaultSkin = SkinID.woodRadio
 
     static var current: SkinID {
+        // The old "neon" skin is gone: fall back to walnut.
         SkinID(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? defaultSkin
     }
 }
@@ -42,4 +54,6 @@ enum WoodSkin {
     static let lampDim = Color(red: 0.88, green: 0.52, blue: 0.18)
     static let needle = Color(red: 0.78, green: 0.16, blue: 0.09)
     static let engraving = Color(red: 0.96, green: 0.88, blue: 0.72)
+    static let snow = Color(red: 0.97, green: 0.98, blue: 1.0)
+    static let snowShade = Color(red: 0.78, green: 0.85, blue: 0.95)
 }

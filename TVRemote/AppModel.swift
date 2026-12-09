@@ -23,6 +23,8 @@ final class AppModel: ObservableObject {
     @Published var wrongAttempts = 0
     @Published var showDevices = false
     @Published var showSettings = false
+    /// The panel open over the remote: touchpad, keyboard, apps or the design picker.
+    @Published var panel: RemotePanel?
     /// Keys pressed in this session; used to pick a good moment to ask for a rating.
     @Published private(set) var sessionPresses = 0
     @Published var savedTVs: [SavedTV] = []
@@ -61,9 +63,21 @@ final class AppModel: ObservableObject {
         volumeMax = 100
         showDevices = scene == "devices"
         showSettings = scene == "settings"
+        let panels: [String: RemotePanel] = ["touchpad": .touchpad, "more": .keyboard, "keyboard": .keyboard,
+                                             "apps": .apps, "design": .design]
+        if let panel = panels[scene] {
+            // A sheet set before the window is on screen may not be presented: open it a moment later.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.panel = panel }
+        }
         if scene == "offline" {
             connection = .failed(L("Телевизор недоступен. Он включён и в той же Wi-Fi сети?"))
         }
+        if scene == "empty" {
+            current = nil
+            connection = .idle
+            showDevices = false
+        }
+        if scene == "asleep" { RemoteAntics.shared.showAsleepForScreenshot() }
         if scene == "pairing" {
             connection = .pairing
             pairingStatus = .waitingForCode
@@ -208,6 +222,7 @@ final class AppModel: ObservableObject {
     func press(_ key: TVKey, haptic: Bool = true) {
         if haptic { Haptics.tap(enabled: hapticsOn) }
         remote?.send(key)
+        RemoteAntics.shared.record(key)
         if sessionPresses <= ReviewPolicy.pressesBeforePrompt { sessionPresses += 1 }
         if key == .power { withAnimation(.spring()) { isOn.toggle() } }
     }
