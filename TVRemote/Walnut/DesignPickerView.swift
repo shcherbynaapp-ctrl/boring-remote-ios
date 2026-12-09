@@ -21,7 +21,7 @@ struct DesignPickerView: View {
                             .padding(.top, 6)
                             .padding(.leading, 8)
                         ForEach(Array(SkinID.comingSoon.enumerated()), id: \.offset) { index, name in
-                            soon(name).stagger(index + 2, appeared)
+                            soon(name).stagger(index + SkinID.allCases.count, appeared)
                         }
                     }
                     .padding(.horizontal, 14)
@@ -40,8 +40,16 @@ struct DesignPickerView: View {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { skin = design.rawValue }
         } label: {
             HStack(spacing: 14) {
-                DesignSwatch(snowy: design == .snowyRadio)
-                    .frame(width: 70, height: 90)
+                Group {
+                    if design == .plush {
+                        Image("PlushRemote").resizable().scaledToFill()
+                            .frame(width: 70, height: 90)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    } else {
+                        DesignSwatch(snowy: design == .snowyRadio)
+                    }
+                }
+                .frame(width: 70, height: 90)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(design.title)
                         .font(WFont.title(22))

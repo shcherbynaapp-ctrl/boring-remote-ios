@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct TVRemoteApp: App {
     @StateObject private var model = AppModel()
+    @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
 
     init() {
         AppAnalytics.start()
@@ -16,7 +17,7 @@ struct TVRemoteApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(skin == SkinID.plush.rawValue ? .light : .dark)
                 .tint(Neon.cyan)
         }
         .onChange(of: scenePhase) { phase in

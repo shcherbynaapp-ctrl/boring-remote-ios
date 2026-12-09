@@ -6,6 +6,7 @@ import SwiftUI
 enum SkinID: String, CaseIterable, Identifiable {
     case woodRadio
     case snowyRadio
+    case plush
 
     var id: String { rawValue }
 
@@ -13,6 +14,7 @@ enum SkinID: String, CaseIterable, Identifiable {
         switch self {
         case .woodRadio: return L("Орех")
         case .snowyRadio: return L("Зимний орех")
+        case .plush: return L("Плюш")
         }
     }
 
@@ -21,6 +23,7 @@ enum SkinID: String, CaseIterable, Identifiable {
         switch self {
         case .woodRadio: return L("Очень скучно")
         case .snowyRadio: return L("Скучно до слёз")
+        case .plush: return L("Мягко и скучно")
         }
     }
 
