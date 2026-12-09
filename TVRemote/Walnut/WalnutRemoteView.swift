@@ -59,7 +59,7 @@ struct WalnutRemoteView: View {
 
     private var remote: some View {
         VStack(spacing: 10) {
-            display.frame(height: 112)
+            display.frame(height: 112).zIndex(1)
             mainPanel.frame(height: 494)
             switches.frame(height: 92)
                 .modifier(SnowIf(on: snowy, cornerRadius: 18, seed: 11))
