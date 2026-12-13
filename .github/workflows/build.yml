@@ -9,7 +9,7 @@ on:
 
 jobs:
   check:
-    runs-on: ${{ vars.LINUX_RUNNER || 'self-hosted' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate Info.plist and string catalogs
@@ -20,17 +20,15 @@ jobs:
         run: python3 .github/scripts/check_texts.py
 
   build:
-    runs-on: ${{ vars.MAC_RUNNER || 'self-hosted' }}
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Select newest Xcode
         run: |
-          # No sudo: works on the developer's own Mac (self-hosted runner) and on GitHub's Macs.
-          latest=$(ls -d /Applications/Xcode*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
-          if [ -z "$latest" ]; then echo "::error::Xcode is not installed in /Applications"; exit 1; fi
-          echo "DEVELOPER_DIR=$latest/Contents/Developer" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$latest/Contents/Developer" xcodebuild -version
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
       - name: Build for iOS Simulator
         run: |
           xcodebuild -project TVRemote.xcodeproj -scheme TVRemote \
@@ -45,7 +43,7 @@ jobs:
   # "ui-previews" branch (not to the PR). This job never blocks a PR.
   preview:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ${{ vars.MAC_RUNNER || 'self-hosted' }}
+    runs-on: macos-15-intel
     timeout-minutes: 90
     continue-on-error: true
     permissions:
@@ -55,11 +53,8 @@ jobs:
 
       - name: Select newest Xcode
         run: |
-          # No sudo: works on the developer's own Mac (self-hosted runner) and on GitHub's Macs.
-          latest=$(ls -d /Applications/Xcode*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
-          if [ -z "$latest" ]; then echo "::error::Xcode is not installed in /Applications"; exit 1; fi
-          echo "DEVELOPER_DIR=$latest/Contents/Developer" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$latest/Contents/Developer" xcodebuild -version
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
 
       - name: Create iPhone SE and iPhone Pro simulators
         run: |
@@ -143,12 +138,6 @@ jobs:
           ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i -E "boring|tvremote" || echo "none"
           for f in ~/Library/Logs/DiagnosticReports/*BoringRemote*; do [ -f "$f" ] && head -c 6000 "$f"; done
           exit 0
-
-      - name: Delete the preview simulators
-        if: always()
-        run: |
-          [ -n "$SE" ] && xcrun simctl delete "$SE" || true
-          [ -n "$PRO" ] && xcrun simctl delete "$PRO" || true
 
       - name: Push screens to the ui-previews branch
         if: always()
