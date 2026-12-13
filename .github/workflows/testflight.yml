@@ -17,7 +17,7 @@ on:
 
 jobs:
   testflight:
-    runs-on: macos-15-intel
+    runs-on: ${{ vars.MAC_RUNNER || 'self-hosted' }}
     timeout-minutes: 60
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID || 'K2D223J9QH' }}
@@ -43,9 +43,11 @@ jobs:
 
       - name: Select newest Xcode
         run: |
-          latest=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
-          sudo xcode-select -s "$latest"
-          xcodebuild -version
+          # No sudo: works on the developer's own Mac (self-hosted runner) and on GitHub's Macs.
+          latest=$(ls -d /Applications/Xcode*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          if [ -z "$latest" ]; then echo "::error::Xcode is not installed in /Applications"; exit 1; fi
+          echo "DEVELOPER_DIR=$latest/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$latest/Contents/Developer" xcodebuild -version
 
       - name: Add Firebase config
         run: |
