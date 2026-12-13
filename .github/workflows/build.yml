@@ -79,7 +79,9 @@ jobs:
 
       - name: Take screens
         run: |
+          set +e
           out="$RUNNER_TEMP/previews"
+          echo "OUT=$out" >> "$GITHUB_ENV"
           designs="cyber synthwave cosmos marshmallow cartoon jungle oil zombie amp minimal brass plush woodRadio snowyRadio"
           photos="cyber synthwave cosmos marshmallow cartoon jungle oil zombie amp minimal brass"
           uk="-AppleLanguages (uk) -AppleLocale uk_UA"
@@ -90,13 +92,16 @@ jobs:
             xcrun simctl install "$udid" "$APP"
             shot() {
               name="$1"; shift
-              xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
-              xcrun simctl launch "$udid" "$BUNDLE" "$@" >/dev/null
-              for try in $(seq 1 15); do
+              echo "== $dev $name"
+              xcrun simctl terminate "$udid" "$BUNDLE" >/dev/null 2>&1
+              xcrun simctl launch "$udid" "$BUNDLE" "$@" >/dev/null || echo "::warning::launch failed: $dev $name"
+              for try in $(seq 1 12); do
                 sleep 5
                 xcrun simctl io "$udid" screenshot "$dir/$name.png" >/dev/null 2>&1
-                [ $(stat -f%z "$dir/$name.png") -gt 60000 ] && break
+                size=$(stat -f%z "$dir/$name.png" 2>/dev/null || echo 0)
+                [ "$size" -gt 60000 ] && break
               done
+              pgrep -f "$BUNDLE" >/dev/null || echo "::warning::app not running after $dev $name"
             }
             for d in $designs; do
               shot remote_$d $uk -onboardingDone YES -screenshotScene remote -skin $d -debugHitAreas NO
@@ -127,9 +132,13 @@ jobs:
             shot en_remote_cartoon -AppleLanguages "(en)" -AppleLocale en_US -onboardingDone YES -screenshotScene remote -skin cartoon
           done
           ls -la "$out"/*
-          echo "OUT=$out" >> "$GITHUB_ENV"
+          echo "Crash reports:"
+          ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i -E "boring|tvremote" || echo "none"
+          for f in ~/Library/Logs/DiagnosticReports/*BoringRemote*; do [ -f "$f" ] && head -c 6000 "$f"; done
+          exit 0
 
       - name: Push screens to the ui-previews branch
+        if: always()
         run: |
           cd "$OUT"
           git init -q -b ui-previews
