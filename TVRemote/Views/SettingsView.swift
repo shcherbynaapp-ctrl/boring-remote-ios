@@ -37,7 +37,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Palette.current.scheme)
         .onAppear { appeared = true }
     }
 

@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Screens of every design (the "preview" job) are taken only on demand: macOS minutes are expensive.
+  workflow_dispatch:
 
 jobs:
   check:
@@ -35,13 +37,14 @@ jobs:
           grep -E "error:|warning: .*TVRemote/|BUILD (SUCCEEDED|FAILED)" build.log | head -100 || true
           grep -q "BUILD SUCCEEDED" build.log
 
-  # Screens of the new jokes and themes on the smallest supported iPhone (SE, 375x667 pt),
-  # so we can see that nothing pushes the layout out of the screen. They are pushed to the
+  # Screens of every design on the smallest supported iPhone (SE, 375x667 pt) and on a big
+  # one with an island (Pro), so we can see that the drawn remotes fit and that every hit area
+  # sits on its drawn key ("hit_*" screens outline them). They are pushed to the
   # "ui-previews" branch (not to the PR). This job never blocks a PR.
   preview:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 90
     continue-on-error: true
     permissions:
       contents: write
@@ -53,20 +56,23 @@ jobs:
           latest=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
           sudo xcode-select -s "$latest"
 
-      - name: Create iPhone SE simulator
+      - name: Create iPhone SE and iPhone Pro simulators
         run: |
           runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS']; print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['identifier'])")
-          devtype=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; d=[x for x in json.load(sys.stdin)['devicetypes'] if x['name'].startswith('iPhone SE')]; print(sorted(d,key=lambda x:x['name'])[-1]['identifier'])")
-          echo "runtime=$runtime devtype=$devtype"
-          udid=$(xcrun simctl create Preview "$devtype" "$runtime")
-          echo "UDID=$udid" >> "$GITHUB_ENV"
+          se=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; d=[x for x in json.load(sys.stdin)['devicetypes'] if x['name'].startswith('iPhone SE')]; print(sorted(d,key=lambda x:x['name'])[-1]['identifier'])")
+          pro=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys,re; d=[x for x in json.load(sys.stdin)['devicetypes'] if re.fullmatch(r'iPhone \d+ Pro', x['name'])]; print(sorted(d,key=lambda x:int(re.findall(r'\d+',x['name'])[0]))[-1]['identifier'])")
+          echo "runtime=$runtime se=$se pro=$pro"
+          udid=$(xcrun simctl create PreviewSE "$se" "$runtime"); echo "SE=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
+          udid2=$(xcrun simctl create PreviewPro "$pro" "$runtime"); echo "PRO=$udid2" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid2"
           xcrun simctl bootstatus "$udid" -b
+          xcrun simctl bootstatus "$udid2" -b
 
       - name: Build app for simulator
         run: |
           xcodebuild -project TVRemote.xcodeproj -scheme TVRemote -configuration Debug \
-            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -destination "id=$SE" -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO build | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           app=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/*.app | head -1)
           test -d "$app"
@@ -75,49 +81,71 @@ jobs:
 
       - name: Take screens
         run: |
-          xcrun simctl install "$UDID" "$APP"
-          out="$RUNNER_TEMP/previews"; mkdir -p "$out"
-          shot() {
-            name="$1"; shift
-            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
-            xcrun simctl launch "$UDID" "$BUNDLE" "$@" >/dev/null
-            for try in $(seq 1 15); do
-              sleep 6
-              xcrun simctl io "$UDID" screenshot "$out/$name.png" >/dev/null 2>&1
-              [ $(stat -f%z "$out/$name.png") -gt 60000 ] && break
-            done
-          }
-          uk="-AppleLanguages (uk) -AppleLocale uk_UA"
-          ru="-AppleLanguages (ru) -AppleLocale ru_RU"
-          shot remote        $uk -onboardingDone YES -screenshotScene remote -skin woodRadio
-          shot remote_winter $uk -onboardingDone YES -screenshotScene remote -skin snowyRadio
-          shot remote_plush  $uk -onboardingDone YES -screenshotScene remote -skin plush
-          shot touchpad      $uk -onboardingDone YES -screenshotScene touchpad -skin woodRadio
-          shot keyboard      $uk -onboardingDone YES -screenshotScene keyboard
-          shot apps          $uk -onboardingDone YES -screenshotScene apps
-          shot design        $uk -onboardingDone YES -screenshotScene design
-          shot settings      $uk -onboardingDone YES -screenshotScene settings
-          shot devices       $uk -onboardingDone YES -screenshotScene devices
-          shot pairing       $uk -onboardingDone YES -screenshotScene pairing
-          shot asleep        $uk -onboardingDone YES -screenshotScene asleep -skin woodRadio
-          shot offline       $uk -onboardingDone YES -screenshotScene offline
-          shot no_tv         $uk -onboardingDone YES -screenshotScene empty
-          shot review        $uk -onboardingDone YES -screenshotScene review
-          for p in 0 1 2 3 7; do
-            shot onboarding_$p $uk -onboardingDone NO -screenshotScene remote -onboardingPage $p
-          done
-          shot ru_remote $ru -onboardingDone YES -screenshotScene remote -skin woodRadio
-          shot de_onboarding_3 -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone NO -screenshotScene remote -onboardingPage 3
-          shot de_remote -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone YES -screenshotScene remote -skin woodRadio
-          ls -la "$out"
+          set +e
+          out="$RUNNER_TEMP/previews"
           echo "OUT=$out" >> "$GITHUB_ENV"
+          designs="cyber synthwave cosmos marshmallow cartoon jungle oil zombie amp minimal brass plush"
+          photos="cyber synthwave cosmos marshmallow cartoon jungle oil zombie amp minimal brass"
+          uk="-AppleLanguages (uk) -AppleLocale uk_UA"
+          for dev in SE PRO; do
+            udid="${!dev}"
+            dir="$out/$(echo $dev | tr A-Z a-z)"; mkdir -p "$dir"
+            xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$udid" "$APP"
+            shot() {
+              name="$1"; shift
+              echo "== $dev $name"
+              xcrun simctl terminate "$udid" "$BUNDLE" >/dev/null 2>&1
+              xcrun simctl launch "$udid" "$BUNDLE" "$@" >/dev/null || echo "::warning::launch failed: $dev $name"
+              for try in $(seq 1 12); do
+                sleep 5
+                xcrun simctl io "$udid" screenshot "$dir/$name.png" >/dev/null 2>&1
+                size=$(stat -f%z "$dir/$name.png" 2>/dev/null || echo 0)
+                [ "$size" -gt 60000 ] && break
+              done
+              pgrep -f "$BUNDLE" >/dev/null || echo "::warning::app not running after $dev $name"
+            }
+            for d in $designs; do
+              shot remote_$d $uk -onboardingDone YES -screenshotScene remote -skin $d -debugHitAreas NO
+            done
+            for d in $photos; do
+              shot hit_$d $uk -onboardingDone YES -screenshotScene remote -skin $d -debugHitAreas YES
+            done
+            shot design_cyber        $uk -onboardingDone YES -screenshotScene design -skin cyber
+            shot design_marshmallow  $uk -onboardingDone YES -screenshotScene design -skin marshmallow
+            shot onboarding_0        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 0 -skin cyber
+            shot onboarding_0_light  $uk -onboardingDone NO -screenshotScene remote -onboardingPage 0 -skin cartoon
+            shot onboarding_1        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 1 -skin synthwave
+            shot onboarding_3        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 3 -skin oil
+            shot onboarding_7        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 7 -skin minimal
+            shot settings_cyber      $uk -onboardingDone YES -screenshotScene settings -skin cyber
+            shot settings_marshmallow $uk -onboardingDone YES -screenshotScene settings -skin marshmallow
+            shot settings_minimal    $uk -onboardingDone YES -screenshotScene settings -skin minimal
+            shot touchpad_cosmos     $uk -onboardingDone YES -screenshotScene touchpad -skin cosmos
+            shot keyboard_zombie     $uk -onboardingDone YES -screenshotScene keyboard -skin zombie
+            shot apps_synthwave      $uk -onboardingDone YES -screenshotScene apps -skin synthwave
+            shot devices_cartoon     $uk -onboardingDone YES -screenshotScene devices -skin cartoon
+            shot pairing_jungle      $uk -onboardingDone YES -screenshotScene pairing -skin jungle
+            shot offline_amp         $uk -onboardingDone YES -screenshotScene offline -skin amp
+            shot review_oil          $uk -onboardingDone YES -screenshotScene review -skin oil
+            shot asleep_cosmos       $uk -onboardingDone YES -screenshotScene asleep -skin cosmos
+            shot ru_remote_cyber -AppleLanguages "(ru)" -AppleLocale ru_RU -onboardingDone YES -screenshotScene remote -skin cyber
+            shot de_onboarding_1 -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone NO -screenshotScene remote -onboardingPage 0 -skin oil
+            shot en_remote_cartoon -AppleLanguages "(en)" -AppleLocale en_US -onboardingDone YES -screenshotScene remote -skin cartoon
+          done
+          ls -la "$out"/*
+          echo "Crash reports:"
+          ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i -E "boring|tvremote" || echo "none"
+          for f in ~/Library/Logs/DiagnosticReports/*BoringRemote*; do [ -f "$f" ] && head -c 6000 "$f"; done
+          exit 0
 
       - name: Push screens to the ui-previews branch
+        if: always()
         run: |
           cd "$OUT"
           git init -q -b ui-previews
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
-          git commit -qm "UI previews for PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.sha }})"
+          git commit -qm "UI previews for ${{ github.ref_name }} (${{ github.sha }})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-previews

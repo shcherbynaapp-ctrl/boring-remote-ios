@@ -1,132 +1,113 @@
 import SwiftUI
 
-/// Picks the design of the remote. Only walnut exists for now; the others are
-/// shown as "coming soon" cards.
+/// The gallery of designs. Every card is a real picture of that remote; a tap puts it on
+/// at once, and the whole app (this window included) takes on its colours.
 struct DesignPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
     @State private var appeared = false
 
+    private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+
     var body: some View {
         ZStack {
-            WalnutBackground()
+            WalnutBackground().id(skin)
             VStack(spacing: 0) {
                 SheetHeader(title: L("Дизайн"), subtitle: L("Выберите, как скучать")) { dismiss() }
+                    .id(skin)
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 14) {
-                        ForEach(Array(SkinID.allCases.enumerated()), id: \.element) { index, design in
-                            card(design).stagger(index, appeared)
-                        }
-                        SectionLabel(text: L("Скоро"))
-                            .padding(.top, 6)
-                            .padding(.leading, 8)
-                        ForEach(Array(SkinID.comingSoon.enumerated()), id: \.offset) { index, name in
-                            soon(name).stagger(index + SkinID.allCases.count, appeared)
+                    LazyVGrid(columns: columns, spacing: 20) {
+                        ForEach(Array(SkinID.gallery.enumerated()), id: \.element) { index, design in
+                            ThemeCard(design: design, selected: skin == design.rawValue, current: skin) { choose(design) }
+                                .stagger(index, appeared)
                         }
                     }
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
                     .padding(.bottom, 30)
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Palette.current.scheme)
+        .animation(.easeInOut(duration: 0.35), value: skin)
         .onAppear { appeared = true }
     }
 
-    private func card(_ design: SkinID) -> some View {
-        let selected = skin == design.rawValue
-        return Button {
-            FeedbackEngine.shared.play(.toggle)
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { skin = design.rawValue }
-        } label: {
-            HStack(spacing: 14) {
-                Group {
-                    if design == .plush {
-                        Image("PlushRemote").resizable().scaledToFill()
-                            .frame(width: 70, height: 90)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    } else {
-                        DesignSwatch(snowy: design == .snowyRadio)
-                    }
-                }
-                .frame(width: 70, height: 90)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(design.title)
-                        .font(WFont.title(22))
-                        .foregroundStyle(Walnut.cream)
-                    Text(design.boredom)
-                        .font(WFont.note(15))
-                        .foregroundStyle(Walnut.labelDim)
-                }
-                Spacer(minLength: 6)
-                VStack(spacing: 6) {
-                    LED(color: Walnut.amber, on: selected, size: 11)
-                    EngravedLabel(text: selected ? L("Выбрано") : L("Выбрать"), size: 10,
-                                  color: selected ? Walnut.amber : Walnut.labelDim)
-                }
-                .frame(width: 70)
-            }
-            .padding(14)
-            .background(BrassFrame(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Walnut.amber.opacity(selected ? 0.8 : 0), lineWidth: 2)
-                .shadow(color: Walnut.amberGlow, radius: selected ? 8 : 0))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SpringPressStyle())
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private func soon(_ name: String) -> some View {
-        HStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Walnut.wellDeep)
-                .frame(width: 70, height: 56)
-                .overlay(Image(systemName: "lock.fill").foregroundStyle(Walnut.labelDim.opacity(0.6)))
-            Text(name)
-                .font(WFont.titleBold(19))
-                .foregroundStyle(Walnut.label.opacity(0.55))
-            Spacer()
-            Text(L("Скоро").uppercased(with: appLocale))
-                .font(WFont.label(11))
-                .tracking(1.5)
-                .foregroundStyle(Walnut.redLight)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Walnut.redLight, lineWidth: 1.5))
-                .rotationEffect(.degrees(-8))
-        }
-        .padding(12)
-        .background(BrassFrame(cornerRadius: 18).opacity(0.6))
-        .accessibilityElement(children: .combine)
+    private func choose(_ design: SkinID) {
+        guard skin != design.rawValue else { return }
+        FeedbackEngine.shared.play(.toggle)
+        AppAnalytics.log("theme_" + design.rawValue)
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { skin = design.rawValue }
     }
 }
 
-/// A tiny walnut remote for the design card.
-private struct DesignSwatch: View {
-    var snowy: Bool
+/// One design in the gallery: the remote itself, its name in its own lettering and how boring it is.
+struct ThemeCard: View {
+    let design: SkinID
+    let selected: Bool
+    var compact = false
+    /// The design in use now: the card's text follows its colours.
+    var current = SkinStore.current.rawValue
+    let action: () -> Void
 
     var body: some View {
-        ZStack(alignment: .top) {
-            WalnutGrain(base: [Walnut.woodLight, Walnut.woodDark], seed: 5)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            VStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3).fill(Color(red: 0.12, green: 0.04, blue: 0)).frame(height: 14)
-                    .overlay(Capsule().fill(Walnut.amber).frame(width: 30, height: 3).shadow(color: Walnut.amberGlow, radius: 3))
-                HStack(spacing: 4) {
-                    RoundedRectangle(cornerRadius: 2).fill(Walnut.red).frame(width: 10, height: 7)
-                    ForEach(0..<3, id: \.self) { _ in RoundedRectangle(cornerRadius: 2).fill(Walnut.cream).frame(width: 10, height: 7) }
+        let own = design.palette
+        let shape = RoundedRectangle(cornerRadius: compact ? 14 : 20, style: .continuous)
+        Button(action: action) {
+            VStack(spacing: compact ? 6 : 9) {
+                Image(design.thumbnail)
+                    .resizable()
+                    .aspectRatio(PhotoTheme.size.width / PhotoTheme.size.height, contentMode: .fit)
+                    .clipShape(shape)
+                    .overlay(shape.strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                    .overlay(shape.strokeBorder(own.amber, lineWidth: selected ? 3.5 : 0))
+                    .overlay(alignment: .topTrailing) {
+                        if selected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: compact ? 11 : 14, weight: .black))
+                                .foregroundStyle(own.light ? Color.white : own.ink)
+                                .frame(width: compact ? 22 : 30, height: compact ? 22 : 30)
+                                .background(Circle().fill(own.amber))
+                                .shadow(color: own.amberGlow.opacity(0.8), radius: 6)
+                                .padding(compact ? 6 : 9)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    .shadow(color: selected ? own.amberGlow.opacity(0.55) : .black.opacity(0.35),
+                            radius: selected ? 14 : 8, y: selected ? 0 : 5)
+                VStack(spacing: 1) {
+                    Text(design.title)
+                        .font(own.titleFont(compact ? 15 : 20))
+                        .foregroundStyle(Walnut.cream)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    if !compact {
+                        Text(design.boredom)
+                            .font(WFont.note(13))
+                            .foregroundStyle(Walnut.labelDim)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
                 }
-                Circle().fill(Walnut.brassGradient).frame(width: 30, height: 30)
-                    .overlay(Circle().fill(Color(red: 0.25, green: 0.12, blue: 0.05)).padding(5))
             }
-            .padding(8)
-            if snowy {
-                SnowCap().fill(WoodSkin.snow).frame(height: 10).offset(y: -3)
-            }
+            .scaleEffect(selected ? 1 : 0.96)
+            .contentShape(Rectangle())
         }
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Walnut.brassGradient, lineWidth: 2))
-        .shadow(color: .black.opacity(0.5), radius: 4, y: 3)
-        .accessibilityHidden(true)
+        .buttonStyle(SpringPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(design.title)
+        .accessibilityValue(design.boredom)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+extension Palette {
+    /// Titles in this design's lettering.
+    func titleFont(_ size: CGFloat) -> Font {
+        switch lettering {
+        case .classic: return .custom("PlayfairDisplay-Black", size: size)
+        case .tech: return .custom("Oswald-SemiBold", size: size * 1.04)
+        case .soft: return .system(size: size * 0.94, weight: .heavy, design: .rounded)
+        }
     }
 }

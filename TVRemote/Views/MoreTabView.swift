@@ -77,7 +77,7 @@ struct MoreTabView: View {
                 .padding(.horizontal, 14)
                 .frame(height: 50)
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color(red: 0.09, green: 0.03, blue: 0.0)))
+                    .fill(Palette.current.glassBottom))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(Walnut.brassGradient, lineWidth: typing ? 2.5 : 1.5)

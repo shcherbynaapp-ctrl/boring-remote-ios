@@ -80,11 +80,13 @@ jobs:
             locale=$(echo "$lang" | tr '-' '_'); [ "$lang" = "en" ] && locale=en_US
             mkdir -p "$out/$lang"
             n=0
-            for scene in remote touchpad more pairing devices; do
+            # scene:design. Every screen wears another design to show off the themes.
+            for item in remote:cyber design:synthwave remote2:marshmallow touchpad:cosmos more:oil; do
+              scene=${item%%:*}; skin=${item##*:}
               n=$((n+1))
               xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
               xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages "($lang)" -AppleLocale "$locale" \
-                -onboardingDone YES -screenshotScene "$scene" >/dev/null
+                -onboardingDone YES -screenshotScene "${scene%2}" -skin "$skin" >/dev/null
               # The simulator can take minutes to draw a screen on this runner: wait until it is not black.
               for try in $(seq 1 18); do
                 sleep 6
@@ -117,11 +119,13 @@ jobs:
             locale=$(echo "$lang" | tr '-' '_'); [ "$lang" = "en" ] && locale=en_US
             mkdir -p "$out/$lang"
             n=0
-            for scene in remote touchpad more pairing devices; do
+            # scene:design. Every screen wears another design to show off the themes.
+            for item in remote:cyber design:synthwave remote2:marshmallow touchpad:cosmos more:oil; do
+              scene=${item%%:*}; skin=${item##*:}
               n=$((n+1))
               xcrun simctl terminate "$ipad" "$BUNDLE" 2>/dev/null || true
               xcrun simctl launch "$ipad" "$BUNDLE" -AppleLanguages "($lang)" -AppleLocale "$locale" \
-                -onboardingDone YES -screenshotScene "$scene" >/dev/null
+                -onboardingDone YES -screenshotScene "${scene%2}" -skin "$skin" >/dev/null
               # The simulator can take minutes to draw a screen on this runner: wait until it is not black.
               for try in $(seq 1 18); do
                 sleep 6

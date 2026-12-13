@@ -227,6 +227,23 @@ struct PhotoMap {
                        width: size.width, height: size.height)
     }
 
+    /// Fills the screen like the init above, but never cuts off `content` (fractions of the
+    /// photo): on short screens (iPhone SE) the photo is made a little smaller instead, and it
+    /// is moved so the content clears the status bar and the home indicator.
+    init(screen: CGSize, photo: CGSize, content: PhotoBox, safeTop: CGFloat, safeBottom: CGFloat) {
+        let fill = max(screen.width / photo.width, screen.height / photo.height)
+        let limit = screen.height - safeBottom * 0.5
+        let contentHeight = (content.y1 - content.y0) * photo.height
+        let scale = min(fill, (limit - safeTop) / max(contentHeight, 1))
+        let size = CGSize(width: photo.width * scale, height: photo.height * scale)
+        var y = (screen.height - size.height) / 2
+        let top = y + content.y0 * size.height
+        if top < safeTop { y += safeTop - top }
+        let bottom = y + content.y1 * size.height
+        if bottom > limit { y -= bottom - limit }
+        image = CGRect(x: (screen.width - size.width) / 2, y: y, width: size.width, height: size.height)
+    }
+
     func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
         CGPoint(x: image.minX + x * image.width, y: image.minY + y * image.height)
     }
@@ -241,9 +258,10 @@ struct PhotoMap {
 struct PhotoPiece: View {
     let map: PhotoMap
     let frame: CGRect
+    var image = "PlushRemote"
 
     var body: some View {
-        Image("PlushRemote")
+        Image(image)
             .resizable()
             .frame(width: map.image.width, height: map.image.height)
             .offset(x: map.image.minX - frame.minX, y: map.image.minY - frame.minY)
@@ -256,12 +274,13 @@ struct PhotoPiece: View {
 struct PlushPressStyle: ButtonStyle {
     let shape: AnyShape
     var anchor: UnitPoint = .center
+    var shadow: Color = Plush.shadow
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .clipShape(shape)
             .brightness(configuration.isPressed ? -0.07 : 0)
-            .overlay(shape.stroke(Plush.shadow.opacity(configuration.isPressed ? 0.35 : 0), lineWidth: 3).blur(radius: 2))
+            .overlay(shape.stroke(shadow.opacity(configuration.isPressed ? 0.35 : 0), lineWidth: 3).blur(radius: 2))
             .clipShape(shape)
             .scaleEffect(configuration.isPressed ? 0.9 : 1, anchor: anchor)
             .animation(configuration.isPressed ? .easeOut(duration: 0.08) : .spring(response: 0.32, dampingFraction: 0.45),
@@ -282,6 +301,7 @@ struct PlushKnob: View {
     let center: CGPoint
     let radius: CGFloat
     let value: String
+    var image = "PlushRemote"
     let onStep: (Int) -> Void
 
     @State private var angle: Double = 0
@@ -293,7 +313,7 @@ struct PlushKnob: View {
         let c = map.point(center.x, center.y)
         let r = radius * map.image.width
         let frame = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
-        PhotoPiece(map: map, frame: frame)
+        PhotoPiece(map: map, frame: frame, image: image)
             .clipShape(Circle())
             .rotationEffect(.degrees(angle))
             .scaleEffect(touching ? 0.96 : 1)
@@ -349,6 +369,9 @@ struct PlushDPad: View {
     let center: CGPoint
     let radius: CGFloat
     let okRadius: CGFloat
+    var image = "PlushRemote"
+    /// Where the OK key sits, if it is not in the middle of the pad (fractions of the photo).
+    var okCenter: CGPoint? = nil
     let onKey: (TVKey) -> Void
 
     @State private var pressed: TVKey?
@@ -358,17 +381,19 @@ struct PlushDPad: View {
         let r = radius * map.image.width
         let ok = okRadius * map.image.width
         let frame = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
-        let okFrame = CGRect(x: c.x - ok, y: c.y - ok, width: ok * 2, height: ok * 2)
+        let okPoint = okCenter.map { map.point($0.x, $0.y) } ?? c
+        let okFrame = CGRect(x: okPoint.x - ok, y: okPoint.y - ok, width: ok * 2, height: ok * 2)
         ZStack {
-            PhotoPiece(map: map, frame: frame)
+            PhotoPiece(map: map, frame: frame, image: image)
                 .clipShape(Circle())
                 .brightness(pressed != nil && pressed != .dpadCenter ? -0.05 : 0)
                 .rotation3DEffect(.degrees(tilt.degrees), axis: tilt.axis, perspective: 0.6)
                 .scaleEffect(pressed != nil && pressed != .dpadCenter ? 0.98 : 1)
-            PhotoPiece(map: map, frame: okFrame)
+            PhotoPiece(map: map, frame: okFrame, image: image)
                 .clipShape(Circle())
                 .brightness(pressed == .dpadCenter ? -0.07 : 0)
                 .scaleEffect(pressed == .dpadCenter ? 0.88 : 1)
+                .offset(x: okPoint.x - c.x, y: okPoint.y - c.y)
         }
         .animation(pressed == nil ? .spring(response: 0.32, dampingFraction: 0.5) : .easeOut(duration: 0.08), value: pressed)
         .frame(width: frame.width, height: frame.height)

@@ -103,7 +103,7 @@ struct PairingView: View {
             .padding(.horizontal, 16)
             .padding(.top, 14)
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Palette.current.scheme)
         .onChange(of: model.wrongAttempts) { _ in
             withAnimation(.linear(duration: 0.45)) { shake += 1 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { code = "" }

@@ -22,7 +22,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-SCENES = ["remote", "touchpad", "more", "pairing", "devices"]
+# The designs are the main thing, so every screen wears a different one (see screenshots.yml).
+SCENES = ["remote", "design", "remote2", "touchpad", "more"]
 SIZES = {"6.9": (1320, 2868), "6.3": (1206, 2622)}
 
 INTER = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"

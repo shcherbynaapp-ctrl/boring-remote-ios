@@ -1,11 +1,12 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    @Binding var skin: String
     var onFinish: () -> Void
     @State private var page = ScreenshotMode.isOn ? UserDefaults.standard.integer(forKey: "onboardingPage") : 0
 
     private let pages: [(title: String, text: String)] = [
-        (L("Пульт для вашего ТВ"), L("Управляйте телевизором с iPhone: кнопки, тачпад, клавиатура и любимые приложения.")),
+        (L("Выберите свой пульт"), L("Нажмите на тему, и всё приложение сразу переоденется. Поменять можно когда угодно кнопкой с палитрой на пульте.")),
         (L("Одна Wi-Fi сеть"), L("Телефон и телевизор должны быть подключены к одному роутеру. Разрешите доступ к локальной сети, когда iPhone спросит.")),
         (L("Сопряжение один раз"), L("На экране ТВ появится код из 6 символов. Введите его в приложении, и больше это не понадобится.")),
         (L("Пульт с характером"), L("Крутите ручку громкости и жмите кнопки: они щёлкают по-настоящему. Кнопка «Дизайн» меняет вид пульта. Только не нажимайте «Без звука» десять раз подряд.")),
@@ -30,6 +31,13 @@ struct OnboardingView: View {
     var body: some View {
         ZStack {
             WalnutBackground()
+            content
+        }
+        .id(skin)
+        .preferredColorScheme(Palette.current.scheme)
+    }
+
+    private var content: some View {
             VStack(spacing: 0) {
                 BrassPanel(cornerRadius: 16, screws: false, padding: 6) {
                     VFDGlass {
@@ -54,7 +62,7 @@ struct OnboardingView: View {
                 TabView(selection: $page) {
                     ForEach(pages.indices, id: \.self) { i in
                         OnboardingPage(index: i, active: page == i, title: pages[i].title, text: pages[i].text,
-                                       grumble: grumbles[i])
+                                       grumble: grumbles[i], skin: $skin)
                             .tag(i)
                     }
                 }
@@ -113,8 +121,6 @@ struct OnboardingView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
             }
-        }
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -124,9 +130,41 @@ private struct OnboardingPage: View {
     let title: String
     let text: String
     let grumble: String
+    @Binding var skin: String
 
     var body: some View {
-        VStack(spacing: 16) {
+        if index == 0 {
+            // The first step: every design at once, in a grid. A tap puts it on.
+            VStack(spacing: 12) {
+                VStack(spacing: 6) {
+                    Text(title)
+                        .font(WFont.title(26))
+                        .foregroundStyle(Walnut.cream)
+                        .shadow(color: Palette.current.engrave, radius: 0, y: 2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.7)
+                    Text(text)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Walnut.label)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 22)
+                .padding(.top, 14)
+                ThemeGrid(skin: $skin)
+            }
+            .opacity(active ? 1 : 0)
+            .animation(.easeOut(duration: 0.35), value: active)
+        } else {
+            VStack(spacing: 16) {
+                framedIllustration
+                words
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private var framedIllustration: some View {
             // The illustration gives way to the text on small screens (iPhone SE) and in
             // languages with long texts: it shrinks instead of pushing the text off screen.
             GeometryReader { geo in
@@ -153,11 +191,14 @@ private struct OnboardingPage: View {
             .opacity(active ? 1 : 0)
             .animation(.spring(response: 0.65, dampingFraction: 0.78), value: active)
             .layoutPriority(1)
+    }
+
+    private var words: some View {
             VStack(spacing: 10) {
                 Text(title)
                     .font(WFont.title(28))
                     .foregroundStyle(Walnut.cream)
-                    .shadow(color: .black.opacity(0.6), radius: 0, y: 2)
+                    .shadow(color: Palette.current.engrave, radius: 0, y: 2)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
                 Text(text)
@@ -173,13 +214,10 @@ private struct OnboardingPage: View {
             .opacity(active ? 1 : 0)
             .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1), value: active)
             .layoutPriority(2)
-            Spacer(minLength: 0)
-        }
     }
 
     @ViewBuilder private var illustration: some View {
         switch index {
-        case 0: LogoIllustration()
         case 1: PokeTVScene().frame(width: 300, height: 220)
         case 2: CodeIllustration()
         case 3: DialIllustration()
@@ -192,6 +230,43 @@ private struct OnboardingPage: View {
 }
 
 // MARK: - Illustrations (all driven by TimelineView so they loop forever)
+
+/// All designs in a grid that scrolls down: a tap puts the design on at once, and the whole
+/// app (this step too) changes its colours.
+struct ThemeGrid: View {
+    @Binding var skin: String
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 4)
+
+    var body: some View {
+        ScrollViewReader { reader in
+            ScrollView(showsIndicators: false) {
+                LazyVGrid(columns: columns, spacing: 14) {
+                    ForEach(SkinID.gallery) { design in
+                        ThemeCard(design: design, selected: skin == design.rawValue, compact: true, current: skin) {
+                            guard skin != design.rawValue else { return }
+                            FeedbackEngine.shared.play(.toggle)
+                            AppAnalytics.log("onboarding_theme_" + design.rawValue)
+                            skin = design.rawValue
+                        }
+                        .id(design.rawValue)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
+            }
+            // The lower edge fades, so the next row is seen to go on below.
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9),
+                                         .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            .onAppear {
+                if SkinID.gallery.firstIndex(where: { $0.rawValue == skin }) ?? 0 >= 8 {
+                    reader.scrollTo(skin, anchor: .center)
+                }
+            }
+        }
+    }
+}
 
 private struct LogoIllustration: View {
     var body: some View {

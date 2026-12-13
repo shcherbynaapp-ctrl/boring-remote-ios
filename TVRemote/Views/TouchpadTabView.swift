@@ -76,9 +76,9 @@ struct TouchSurface: View {
         ZStack {
             // A bakelite screen in a brass bezel; it glows amber while touched.
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(RadialGradient(colors: [Color(red: 0.32, green: 0.19, blue: 0.11), Walnut.bakelite, Color(red: 0.12, green: 0.05, blue: 0.02)],
+                .fill(RadialGradient(colors: [Walnut.bakeliteLight, Walnut.bakelite, Walnut.keySide],
                                      center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: 320))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.black.opacity(0.6), lineWidth: 8).blur(radius: 6)
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.black.opacity(Palette.current.light ? 0.15 : 0.6), lineWidth: 8).blur(radius: 6)
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)))
                 .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Walnut.brassGradient, lineWidth: 3))
                 .shadow(color: Walnut.amberGlow.opacity(glow ? 0.45 : 0), radius: 16)

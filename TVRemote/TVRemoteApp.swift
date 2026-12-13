@@ -6,6 +6,7 @@ struct TVRemoteApp: App {
     @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
 
     init() {
+        SkinStore.dropRemovedDesigns()
         AppAnalytics.start()
         ReviewPolicy.registerLaunch()
     }
@@ -17,8 +18,8 @@ struct TVRemoteApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
-                .preferredColorScheme(skin == SkinID.plush.rawValue ? .light : .dark)
-                .tint(Neon.cyan)
+                .preferredColorScheme((SkinID(rawValue: skin) ?? SkinStore.defaultSkin).palette.scheme)
+                .tint((SkinID(rawValue: skin) ?? SkinStore.defaultSkin).palette.amber)
         }
         .onChange(of: scenePhase) { phase in
             switch phase {

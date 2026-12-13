@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "ThemeCyberThumb.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
