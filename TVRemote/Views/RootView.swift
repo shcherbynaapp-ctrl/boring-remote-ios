@@ -13,10 +13,12 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            WalnutBackground()
+            WalnutBackground().id(skin)
 
             Group {
-                if SkinID(rawValue: skin) == .plush {
+                if let theme = PhotoTheme.of(SkinID(rawValue: skin) ?? SkinStore.defaultSkin) {
+                    PhotoRemoteView(theme: theme)
+                } else if SkinID(rawValue: skin) == .plush {
                     PlushRemoteView()
                 } else {
                     WalnutRemoteView(snowy: SkinID(rawValue: skin) == .snowyRadio)
@@ -34,6 +36,7 @@ struct RootView: View {
 
             if !model.isConnected {
                 ConnectionOverlay()
+                    .id(skin)
                     .padding(.horizontal, 20)
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
@@ -57,7 +60,7 @@ struct RootView: View {
             }
 
             if !onboardingDone {
-                OnboardingView {
+                OnboardingView(skin: $skin) {
                     withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { onboardingDone = true }
                     if model.current == nil { model.showDevices = true }
                 }
@@ -153,7 +156,7 @@ struct PanelSheet: View {
                     }
                 }
             }
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(Palette.current.scheme)
         }
     }
 }

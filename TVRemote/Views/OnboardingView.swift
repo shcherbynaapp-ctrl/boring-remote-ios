@@ -1,11 +1,13 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    @Binding var skin: String
     var onFinish: () -> Void
     @State private var page = ScreenshotMode.isOn ? UserDefaults.standard.integer(forKey: "onboardingPage") : 0
 
     private let pages: [(title: String, text: String)] = [
-        (L("Пульт для вашего ТВ"), L("Управляйте телевизором с iPhone: кнопки, тачпад, клавиатура и любимые приложения.")),
+        (L("14 пультов в одном"), L("Управляйте телевизором с iPhone, а пульт выбирайте под настроение: неон, джунгли, космос, зомби и ещё десяток тем.")),
+        (L("Выберите свой пульт"), L("Нажмите на тему, и всё приложение сразу переоденется. Поменять можно когда угодно кнопкой с палитрой на пульте.")),
         (L("Одна Wi-Fi сеть"), L("Телефон и телевизор должны быть подключены к одному роутеру. Разрешите доступ к локальной сети, когда iPhone спросит.")),
         (L("Сопряжение один раз"), L("На экране ТВ появится код из 6 символов. Введите его в приложении, и больше это не понадобится.")),
         (L("Пульт с характером"), L("Крутите ручку громкости и жмите кнопки: они щёлкают по-настоящему. Кнопка «Дизайн» меняет вид пульта. Только не нажимайте «Без звука» десять раз подряд.")),
@@ -18,6 +20,7 @@ struct OnboardingView: View {
     /// Comments of the grumpy old remote, one per page.
     private let grumbles = [
         L("В моё время пульт был один, и тот под диваном."),
+        L("Четырнадцать пультов… А я один, и меня не ценят."),
         L("Wi-Fi… Раньше был провод, и всё работало."),
         L("Код? Раньше просто стучали по телевизору."),
         L("Ручку крутите аккуратно. Я старый."),
@@ -30,6 +33,13 @@ struct OnboardingView: View {
     var body: some View {
         ZStack {
             WalnutBackground()
+            content
+        }
+        .id(skin)
+        .preferredColorScheme(Palette.current.scheme)
+    }
+
+    private var content: some View {
             VStack(spacing: 0) {
                 BrassPanel(cornerRadius: 16, screws: false, padding: 6) {
                     VFDGlass {
@@ -54,7 +64,7 @@ struct OnboardingView: View {
                 TabView(selection: $page) {
                     ForEach(pages.indices, id: \.self) { i in
                         OnboardingPage(index: i, active: page == i, title: pages[i].title, text: pages[i].text,
-                                       grumble: grumbles[i])
+                                       grumble: grumbles[i], skin: $skin)
                             .tag(i)
                     }
                 }
@@ -113,8 +123,6 @@ struct OnboardingView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
             }
-        }
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -124,9 +132,26 @@ private struct OnboardingPage: View {
     let title: String
     let text: String
     let grumble: String
+    @Binding var skin: String
 
     var body: some View {
         VStack(spacing: 16) {
+            if index == 1 {
+                ThemeStrip(skin: $skin)
+                    .frame(minHeight: 150, maxHeight: 300)
+                    .padding(.top, 14)
+                    .opacity(active ? 1 : 0)
+                    .animation(.easeOut(duration: 0.4), value: active)
+                    .layoutPriority(1)
+            } else {
+                framedIllustration
+            }
+            words
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var framedIllustration: some View {
             // The illustration gives way to the text on small screens (iPhone SE) and in
             // languages with long texts: it shrinks instead of pushing the text off screen.
             GeometryReader { geo in
@@ -153,11 +178,14 @@ private struct OnboardingPage: View {
             .opacity(active ? 1 : 0)
             .animation(.spring(response: 0.65, dampingFraction: 0.78), value: active)
             .layoutPriority(1)
+    }
+
+    private var words: some View {
             VStack(spacing: 10) {
                 Text(title)
                     .font(WFont.title(28))
                     .foregroundStyle(Walnut.cream)
-                    .shadow(color: .black.opacity(0.6), radius: 0, y: 2)
+                    .shadow(color: Palette.current.engrave, radius: 0, y: 2)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
                 Text(text)
@@ -173,25 +201,93 @@ private struct OnboardingPage: View {
             .opacity(active ? 1 : 0)
             .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1), value: active)
             .layoutPriority(2)
-            Spacer(minLength: 0)
-        }
     }
 
     @ViewBuilder private var illustration: some View {
         switch index {
-        case 0: LogoIllustration()
-        case 1: PokeTVScene().frame(width: 300, height: 220)
-        case 2: CodeIllustration()
-        case 3: DialIllustration()
-        case 4: SwipeIllustration()
-        case 5: AppsIllustration()
-        case 6: VolumeIllustration()
+        case 0: ThemeFan()
+        case 2: PokeTVScene().frame(width: 300, height: 220)
+        case 3: CodeIllustration()
+        case 4: DialIllustration()
+        case 5: SwipeIllustration()
+        case 6: AppsIllustration()
+        case 7: VolumeIllustration()
         default: SettingsIllustration()
         }
     }
 }
 
 // MARK: - Illustrations (all driven by TimelineView so they loop forever)
+
+/// A fan of remotes that deals the next design to the front every couple of seconds.
+private struct ThemeFan: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: Motion.reduced ? 3600 : 1.7)) { ctx in
+            let base = Int(ctx.date.timeIntervalSinceReferenceDate / 1.7)
+            FanCards(base: base)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct FanCards: View {
+    let base: Int
+
+    var body: some View {
+        let all = SkinID.gallery
+        ZStack {
+            ForEach(-2...2, id: \.self) { slot in
+                let design = all[((base + slot) % all.count + all.count) % all.count]
+                let depth = CGFloat(abs(slot))
+                Image(design.thumbnail)
+                    .resizable()
+                    .aspectRatio(PhotoTheme.size.width / PhotoTheme.size.height, contentMode: .fit)
+                    .frame(height: 250 - depth * 38)
+                    .clipShape(RoundedRectangle(cornerRadius: 16 - depth * 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16 - depth * 2, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.45), radius: 10 - depth * 2, y: 6)
+                    .brightness(-0.12 * depth)
+                    .rotationEffect(.degrees(Double(slot) * 9), anchor: .bottom)
+                    .offset(x: CGFloat(slot) * 62, y: depth * 14)
+                    .zIndex(-Double(depth))
+                    .id(design)
+            }
+        }
+        .animation(.spring(response: 0.7, dampingFraction: 0.8), value: base)
+    }
+}
+
+/// All designs in a row: tap one and the whole app (this page too) puts it on.
+struct ThemeStrip: View {
+    @Binding var skin: String
+
+    var body: some View {
+        GeometryReader { geo in
+            let cardHeight = max(110, geo.size.height - 30)
+            let cardWidth = cardHeight * PhotoTheme.size.width / PhotoTheme.size.height
+            ScrollViewReader { reader in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 14) {
+                        ForEach(SkinID.gallery) { design in
+                            ThemeCard(design: design, selected: skin == design.rawValue, compact: true, current: skin) {
+                                guard skin != design.rawValue else { return }
+                                FeedbackEngine.shared.play(.toggle)
+                                AppAnalytics.log("onboarding_theme_" + design.rawValue)
+                                skin = design.rawValue
+                            }
+                            .frame(width: cardWidth)
+                            .id(design.rawValue)
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 6)
+                }
+                .onAppear { reader.scrollTo(skin, anchor: .center) }
+            }
+        }
+    }
+}
 
 private struct LogoIllustration: View {
     var body: some View {

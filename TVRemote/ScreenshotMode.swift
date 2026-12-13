@@ -14,4 +14,14 @@ enum ScreenshotMode {
     }()
 
     static var isOn: Bool { scene != nil }
+
+    /// Debug only: outlines every hit area of the drawn themes, to check in CI screenshots that
+    /// they sit exactly on the drawn keys. Launch argument `-debugHitAreas YES`.
+    static let showHitAreas: Bool = {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "debugHitAreas")
+        #else
+        return false
+        #endif
+    }()
 }

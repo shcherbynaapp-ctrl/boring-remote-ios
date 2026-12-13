@@ -11,18 +11,18 @@ enum Motion {
 /// now they map to the walnut design so all windows share one look.
 enum Neon {
     /// Main accent: the amber glow of the display.
-    static let cyan = Walnut.amber
+    static var cyan: Color { Walnut.amber }
     /// A walnut panel under content.
-    static let panel = Walnut.wellDeep.opacity(0.55)
+    static var panel: Color { Walnut.wellDeep.opacity(0.55) }
     /// Warning and power red.
-    static let magenta = Walnut.red
+    static var magenta: Color { Walnut.red }
     /// Brass for secondary icons.
-    static let violet = Walnut.brass
-    static let ink = Walnut.cream
-    static let muted = Walnut.labelDim
-    static let base = Walnut.woodDark
-    static let glass = Color.white.opacity(0.04)
-    static let line = Walnut.brass.opacity(0.35)
+    static var violet: Color { Walnut.brass }
+    static var ink: Color { Walnut.cream }
+    static var muted: Color { Walnut.labelDim }
+    static var base: Color { Walnut.woodDark }
+    static var glass: Color { Color.white.opacity(0.04) }
+    static var line: Color { Walnut.brass.opacity(0.35) }
 }
 
 /// The walnut body behind every screen.
@@ -76,12 +76,12 @@ struct BrassFrame: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         ZStack {
-            WalnutGrain(base: [Walnut.panelWood, Walnut.woodDark], seed: 13)
+            ThemedPanelFill()
                 .clipShape(shape)
-            shape.stroke(Color.black.opacity(0.55), lineWidth: 6).blur(radius: 5).clipShape(shape)
+            shape.stroke(Color.black.opacity(Palette.current.light ? 0.1 : 0.55), lineWidth: 6).blur(radius: 5).clipShape(shape)
             shape.strokeBorder(Walnut.brassGradient, lineWidth: 2.5)
         }
-        .shadow(color: .black.opacity(0.45), radius: 6, y: 4)
+        .shadow(color: .black.opacity(Palette.current.light ? 0.15 : 0.45), radius: 6, y: 4)
     }
 }
 
@@ -97,7 +97,7 @@ struct SheetHeader: View {
                 Text(title)
                     .font(WFont.title(30))
                     .foregroundStyle(Walnut.cream)
-                    .shadow(color: .black.opacity(0.6), radius: 0, y: 2)
+                    .shadow(color: Palette.current.engrave, radius: 0, y: 2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 if let subtitle {
@@ -136,12 +136,12 @@ struct BrassSlider: View {
                 let travel = geo.size.width - knob
                 ZStack(alignment: .leading) {
                     Capsule().fill(Walnut.wellDeep).frame(height: 8)
-                        .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 1).offset(y: 1))
+                        .overlay(Capsule().stroke(Palette.current.lift, lineWidth: 1).offset(y: 1))
                     Capsule().fill(Walnut.amber.opacity(0.8)).frame(width: knob / 2 + travel * CGFloat(value), height: 4)
                         .padding(.leading, 2)
                         .shadow(color: Walnut.amberGlow, radius: 3)
                     Circle()
-                        .fill(RadialGradient(colors: [Color(red: 0.55, green: 0.36, blue: 0.23), Color(red: 0.22, green: 0.11, blue: 0.05)],
+                        .fill(RadialGradient(colors: [Walnut.bakeliteLight, Walnut.keySide],
                                              center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 14))
                         .overlay(Circle().stroke(Walnut.brass, lineWidth: 2))
                         .frame(width: knob, height: knob)

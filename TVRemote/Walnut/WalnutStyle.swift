@@ -5,42 +5,63 @@ import SwiftUI
 /// Everything is drawn in code. Fonts: Oswald (labels) and Playfair Display (titles),
 /// both SIL Open Font License, bundled in TVRemote/Fonts.
 enum Walnut {
-    static let woodLight = Color(red: 0.42, green: 0.23, blue: 0.11)
-    static let wood = Color(red: 0.33, green: 0.17, blue: 0.08)
-    static let woodDark = Color(red: 0.22, green: 0.11, blue: 0.05)
-    static let panelWood = Color(red: 0.30, green: 0.16, blue: 0.07)
-    static let brassLight = Color(red: 0.95, green: 0.89, blue: 0.68)
-    static let brass = Color(red: 0.79, green: 0.64, blue: 0.35)
-    static let brassDark = Color(red: 0.49, green: 0.36, blue: 0.13)
-    static let cream = Color(red: 0.96, green: 0.92, blue: 0.82)
-    static let creamShade = Color(red: 0.83, green: 0.75, blue: 0.60)
-    static let well = Color(red: 0.16, green: 0.08, blue: 0.04)
-    static let wellDeep = Color(red: 0.11, green: 0.05, blue: 0.02)
-    static let ink = Color(red: 0.23, green: 0.14, blue: 0.07)
-    static let label = Color(red: 0.92, green: 0.84, blue: 0.66)
-    static let labelDim = Color(red: 0.78, green: 0.68, blue: 0.53)
-    static let amber = Color(red: 1.0, green: 0.66, blue: 0.27)
-    static let amberGlow = Color(red: 1.0, green: 0.54, blue: 0.11)
-    static let red = Color(red: 0.85, green: 0.19, blue: 0.11)
-    static let redLight = Color(red: 1.0, green: 0.48, blue: 0.39)
-    static let green = Color(red: 0.38, green: 0.88, blue: 0.42)
-    static let bakeliteLight = Color(red: 0.42, green: 0.27, blue: 0.19)
-    static let bakelite = Color(red: 0.23, green: 0.11, blue: 0.05)
+    static var woodLight: Color { Palette.current.woodLight }
+    static var wood: Color { Palette.current.wood }
+    static var woodDark: Color { Palette.current.woodDark }
+    static var panelWood: Color { Palette.current.panelWood }
+    static var brassLight: Color { Palette.current.brassLight }
+    static var brass: Color { Palette.current.brass }
+    static var brassDark: Color { Palette.current.brassDark }
+    static var cream: Color { Palette.current.cream }
+    static var creamShade: Color { Palette.current.creamShade }
+    static var well: Color { Palette.current.well }
+    static var wellDeep: Color { Palette.current.wellDeep }
+    static var ink: Color { Palette.current.ink }
+    static var label: Color { Palette.current.label }
+    static var labelDim: Color { Palette.current.labelDim }
+    static var amber: Color { Palette.current.amber }
+    static var amberGlow: Color { Palette.current.amberGlow }
+    static var red: Color { Palette.current.red }
+    static var redLight: Color { Palette.current.redLight }
+    static var green: Color { Palette.current.green }
+    static var bakeliteLight: Color { Palette.current.bakeliteLight }
+    static var bakelite: Color { Palette.current.bakelite }
+    static var creamSide: Color { Palette.current.creamSide }
+    static var keySide: Color { Palette.current.keySide }
 
-    static let brassGradient = LinearGradient(colors: [brassLight, brass, brassDark, Color(red: 0.90, green: 0.81, blue: 0.56)],
-                                              startPoint: .top, endPoint: .bottom)
+    static var brassGradient: LinearGradient {
+        LinearGradient(colors: [brassLight, brass, brassDark, brassLight.opacity(0.9)], startPoint: .top, endPoint: .bottom)
+    }
 }
 
 /// Bundled fonts. Letters a font lacks (Arabic, Hindi, Thai…) fall back to the system font.
 enum WFont {
     /// Narrow engraved labels: "VOLUME", "POWER".
-    static func label(_ size: CGFloat) -> Font { .custom("Oswald-SemiBold", size: size) }
-    static func labelMedium(_ size: CGFloat) -> Font { .custom("Oswald-Medium", size: size) }
-    /// Big serif titles.
-    static func title(_ size: CGFloat) -> Font { .custom("PlayfairDisplay-Black", size: size) }
-    static func titleBold(_ size: CGFloat) -> Font { .custom("PlayfairDisplay-Bold", size: size) }
+    /// The lettering follows the chosen design: serif for wood and paint, narrow capitals
+    /// for neon and metal, rounded letters for the soft designs.
+    static func label(_ size: CGFloat) -> Font {
+        Palette.current.lettering == .soft ? .system(size: size, weight: .bold, design: .rounded) : .custom("Oswald-SemiBold", size: size)
+    }
+    static func labelMedium(_ size: CGFloat) -> Font {
+        Palette.current.lettering == .soft ? .system(size: size, weight: .semibold, design: .rounded) : .custom("Oswald-Medium", size: size)
+    }
+    /// Big titles.
+    static func title(_ size: CGFloat) -> Font { Palette.current.titleFont(size) }
+    static func titleBold(_ size: CGFloat) -> Font {
+        switch Palette.current.lettering {
+        case .classic: return .custom("PlayfairDisplay-Bold", size: size)
+        case .tech: return .custom("Oswald-Medium", size: size)
+        case .soft: return .system(size: size * 0.94, weight: .bold, design: .rounded)
+        }
+    }
     /// Handwritten-looking notes of the grumpy old remote.
-    static func note(_ size: CGFloat) -> Font { .custom("PlayfairDisplay-SemiBoldItalic", size: size) }
+    static func note(_ size: CGFloat) -> Font {
+        switch Palette.current.lettering {
+        case .classic: return .custom("PlayfairDisplay-SemiBoldItalic", size: size)
+        case .tech: return .system(size: size * 0.9, weight: .medium, design: .monospaced).italic()
+        case .soft: return .system(size: size * 0.95, weight: .semibold, design: .rounded).italic()
+        }
+    }
     /// The dot-matrix display.
     static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .monospaced) }
 }
@@ -50,6 +71,17 @@ enum WFont {
 /// Full-screen walnut with vertical grain. Drawn once (same pattern every time).
 struct WalnutBackground: View {
     var body: some View {
+        if let image = Palette.current.backdrop {
+            ThemeBackdrop(palette: Palette.current, image: image)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else {
+            walnut
+        }
+    }
+
+    private var walnut: some View {
         WalnutGrain(base: [Walnut.woodLight, Walnut.wood, Walnut.woodLight.opacity(0.9), Walnut.woodDark], seed: 5)
             .overlay(RadialGradient(colors: [.clear, .black.opacity(0.45)], center: UnitPoint(x: 0.5, y: 0.42),
                                     startRadius: 180, endRadius: 620))
@@ -112,10 +144,10 @@ struct BrassPanel<Content: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 ZStack {
-                    WalnutGrain(base: [Walnut.panelWood, Walnut.woodDark], seed: 13)
+                    ThemedPanelFill()
                     // Inner shadow: the panel sits below the body
                     RoundedRectangle(cornerRadius: cornerRadius - 3, style: .continuous)
-                        .stroke(Color.black.opacity(0.6), lineWidth: 6)
+                        .stroke(Color.black.opacity(Palette.current.light ? 0.12 : 0.6), lineWidth: 6)
                         .blur(radius: 5)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius - 3, style: .continuous))
@@ -165,8 +197,8 @@ struct EngravedLabel: View {
             .font(WFont.label(size))
             .tracking(tracking)
             .foregroundStyle(color)
-            .shadow(color: .black.opacity(0.7), radius: 0, y: -1)
-            .shadow(color: .white.opacity(0.12), radius: 0, y: 1)
+            .shadow(color: Palette.current.light ? .clear : .black.opacity(0.7), radius: 0, y: -1)
+            .shadow(color: Palette.current.lift, radius: 0, y: 1)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
     }
@@ -179,7 +211,7 @@ struct LED: View {
 
     var body: some View {
         Circle()
-            .fill(on ? color : Color(red: 0.2, green: 0.1, blue: 0.05))
+            .fill(on ? color : Palette.current.ledOff)
             .overlay(Circle().fill(RadialGradient(colors: [.white.opacity(on ? 0.7 : 0.15), .clear],
                                                   center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: size * 0.5)))
             .frame(width: size, height: size)
@@ -199,21 +231,21 @@ enum KeyFinish {
         switch self {
         case .cream: return Walnut.cream
         case .red: return Walnut.redLight
-        case .dark: return Color(red: 0.42, green: 0.27, blue: 0.19)
+        case .dark: return Walnut.bakeliteLight
         }
     }
     var bottom: Color {
         switch self {
         case .cream: return Walnut.creamShade
         case .red: return Walnut.red
-        case .dark: return Color(red: 0.26, green: 0.14, blue: 0.08)
+        case .dark: return Walnut.bakelite
         }
     }
     var side: Color {
         switch self {
-        case .cream: return Color(red: 0.56, green: 0.48, blue: 0.33)
+        case .cream: return Walnut.creamSide
         case .red: return Color(red: 0.55, green: 0.10, blue: 0.05)
-        case .dark: return Color(red: 0.13, green: 0.06, blue: 0.03)
+        case .dark: return Walnut.keySide
         }
     }
     var ink: Color {
@@ -271,7 +303,7 @@ private struct KeyCap: View {
         .frame(height: height + travel)
         .padding(3)
         .background(RoundedRectangle(cornerRadius: cornerRadius + 3, style: .continuous).fill(Walnut.well)
-            .shadow(color: .white.opacity(0.12), radius: 0, y: 1))
+            .shadow(color: Palette.current.lift, radius: 0, y: 1))
         .shadow(color: finish == .red ? Walnut.red.opacity(pressed ? 0.9 : 0.5) : .clear, radius: pressed ? 14 : 8)
         .contentShape(Rectangle())
         .animation(.spring(response: 0.12, dampingFraction: 0.55), value: pressed)
@@ -405,26 +437,27 @@ struct VFDText: View {
 /// The dark glass of the display, with scan lines and a soft reflection.
 struct VFDGlass<Content: View>: View {
     @ViewBuilder var content: Content
+    private var glassIsLight: Bool { Palette.current.lightGlass }
 
     var body: some View {
         content
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(RadialGradient(colors: [Color(red: 0.17, green: 0.07, blue: 0.02), Color(red: 0.07, green: 0.02, blue: 0.0)],
+            .background(RadialGradient(colors: [Palette.current.glassTop, Palette.current.glassBottom],
                                        center: .top, startRadius: 0, endRadius: 260))
             .overlay {
                 Canvas { ctx, size in
                     var y: CGFloat = 0
                     var lines = Path()
                     while y < size.height { lines.addRect(CGRect(x: 0, y: y, width: size.width, height: 1)); y += 3 }
-                    ctx.fill(lines, with: .color(.black.opacity(0.22)))
+                    ctx.fill(lines, with: .color(.black.opacity(glassIsLight ? 0.04 : 0.22)))
                 }
                 .allowsHitTesting(false)
             }
             .overlay(LinearGradient(colors: [.white.opacity(0.07), .clear], startPoint: .top, endPoint: .center).allowsHitTesting(false))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.black.opacity(0.8), lineWidth: 2))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.black.opacity(glassIsLight ? 0.25 : 0.8), lineWidth: 2))
     }
 }
 
@@ -491,7 +524,7 @@ struct SlideSwitch: View {
                         .frame(height: 8)
                         .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 1).offset(y: 1))
                     Circle()
-                        .fill(RadialGradient(colors: [Color(red: 0.55, green: 0.36, blue: 0.23), Color(red: 0.22, green: 0.11, blue: 0.05)],
+                        .fill(RadialGradient(colors: [Walnut.bakeliteLight, Walnut.keySide],
                                              center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 14))
                         .overlay(Circle().stroke(Walnut.brass, lineWidth: 2))
                         .overlay(Capsule().fill(Walnut.brassLight.opacity(0.7)).frame(width: 2, height: 10))

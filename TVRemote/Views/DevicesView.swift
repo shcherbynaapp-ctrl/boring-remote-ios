@@ -89,7 +89,7 @@ struct DevicesView: View {
                             .foregroundStyle(Walnut.amber)
                             .padding(.horizontal, 14)
                             .frame(height: 50)
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(red: 0.09, green: 0.03, blue: 0.0)))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.current.glassBottom))
                             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .strokeBorder(Walnut.brassGradient, lineWidth: ipFocused ? 2.5 : 1.5))
                         Button("OK") {
@@ -109,7 +109,7 @@ struct DevicesView: View {
                 .padding(.bottom, 30)
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Palette.current.scheme)
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(model.current == nil)
         .onAppear { discovery.start() }

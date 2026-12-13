@@ -7,6 +7,17 @@ enum SkinID: String, CaseIterable, Identifiable {
     case woodRadio
     case snowyRadio
     case plush
+    case cyber
+    case brass
+    case synthwave
+    case jungle
+    case amp
+    case minimal
+    case marshmallow
+    case zombie
+    case oil
+    case cosmos
+    case cartoon
 
     var id: String { rawValue }
 
@@ -15,6 +26,17 @@ enum SkinID: String, CaseIterable, Identifiable {
         case .woodRadio: return L("Орех")
         case .snowyRadio: return L("Зимний орех")
         case .plush: return L("Плюш")
+        case .cyber: return L("Кибер")
+        case .brass: return L("Ламповый")
+        case .synthwave: return L("Синтвейв")
+        case .jungle: return L("Джунгли")
+        case .amp: return L("Рок-кофр")
+        case .minimal: return L("Минимал")
+        case .marshmallow: return L("Зефир")
+        case .zombie: return L("Зомби")
+        case .oil: return L("Масло")
+        case .cosmos: return L("Космос")
+        case .cartoon: return L("Мультик")
         }
     }
 
@@ -24,11 +46,34 @@ enum SkinID: String, CaseIterable, Identifiable {
         case .woodRadio: return L("Очень скучно")
         case .snowyRadio: return L("Скучно до слёз")
         case .plush: return L("Мягко и скучно")
+        case .cyber: return L("Скучно в будущем")
+        case .brass: return L("Скучно, как у дедушки")
+        case .synthwave: return L("Скучно под пальмами")
+        case .jungle: return L("Дико скучно")
+        case .amp: return L("Громко и скучно")
+        case .minimal: return L("Идеально скучно")
+        case .marshmallow: return L("Мило и скучно")
+        case .zombie: return L("Смертельно скучно")
+        case .oil: return L("Скучно, как в музее")
+        case .cosmos: return L("Скучно в невесомости")
+        case .cartoon: return L("Скучно и смешно")
         }
     }
 
-    /// Designs that are drawn but not built yet.
-    static let comingSoon: [String] = [L("Металлический Hi-Fi"), L("Пластик 80-х"), L("Неон")]
+    /// The order of the design picker and the onboarding gallery: the drawn photo themes
+    /// first, the walnut ones last.
+    static let gallery: [SkinID] = [.cyber, .synthwave, .cosmos, .marshmallow, .cartoon, .jungle, .oil,
+                                    .zombie, .amp, .minimal, .brass, .plush, .woodRadio, .snowyRadio]
+
+    /// The small picture of the design for pickers and onboarding.
+    var thumbnail: String {
+        switch self {
+        case .woodRadio: return "ThemeWalnutThumb"
+        case .snowyRadio: return "ThemeWinterThumb"
+        case .plush: return "ThemePlushThumb"
+        default: return PhotoTheme.of(self)?.thumbnail ?? "ThemeWalnutThumb"
+        }
+    }
 }
 
 /// Remembers the chosen skin. Views read it with @AppStorage(SkinStore.key).
