@@ -35,7 +35,7 @@ final class FeedbackEngine {
             let data = Self.clickSound(for: event)
             players[event] = (0..<4).compactMap { _ in
                 let player = try? AVAudioPlayer(data: data)
-                player?.volume = 0.55
+                player?.volume = 0.45
                 player?.prepareToPlay()
                 return player
             }
@@ -60,7 +60,8 @@ final class FeedbackEngine {
             case .spark: rigid.impactOccurred(intensity: 0.5)
             }
         }
-        guard soundOn, let list = players[event], !list.isEmpty else { return }
+        // Only the press makes a sound: the button coming back up is felt, not heard.
+        guard soundOn, event != .release, let list = players[event], !list.isEmpty else { return }
         let index = (nextPlayer[event] ?? 0) % list.count
         nextPlayer[event] = index + 1
         let player = list[index]
@@ -77,9 +78,10 @@ final class FeedbackEngine {
         switch event {
         case .boing: duration = 0.45; frequency = 180; noise = 0.05; sweep = 260; wobble = 0.35
         case .spark: duration = 0.12; frequency = 4200; noise = 0.9
-        case .button: duration = 0.035; frequency = 1700; noise = 0.55
-        case .release: duration = 0.022; frequency = 2400; noise = 0.5
-        case .detent: duration = 0.016; frequency = 3200; noise = 0.35
+        // A plain, soft "tick": almost a pure short tone, very little noise.
+        case .button: duration = 0.028; frequency = 1250; noise = 0.06
+        case .release: duration = 0.012; frequency = 1600; noise = 0.04
+        case .detent: duration = 0.012; frequency = 2100; noise = 0.05
         case .stop: duration = 0.05; frequency = 520; noise = 0.45
         case .toggle: duration = 0.07; frequency = 850; noise = 0.75
         }
@@ -89,7 +91,8 @@ final class FeedbackEngine {
         var seed: UInt32 = 0x2545F491
         for i in 0..<count {
             let t = Double(i) / rate
-            let envelope = exp(-t / duration * 5)
+            // A soft 2 ms attack so the tick has no hard pop at the start.
+            let envelope = exp(-t / duration * 5) * min(1, t / 0.002)
             seed = seed &* 1_664_525 &+ 1_013_904_223
             let random = Double(seed >> 8) / Double(1 << 24) * 2 - 1
             // "Boing": the pitch slides up and wobbles like a released spring.

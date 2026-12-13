@@ -6,6 +6,7 @@ struct TVRemoteApp: App {
     @AppStorage(SkinStore.key) private var skin = SkinStore.defaultSkin.rawValue
 
     init() {
+        SkinStore.dropRemovedDesigns()
         AppAnalytics.start()
         ReviewPolicy.registerLaunch()
     }

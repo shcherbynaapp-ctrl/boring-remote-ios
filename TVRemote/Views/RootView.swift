@@ -18,13 +18,8 @@ struct RootView: View {
             Group {
                 if let theme = PhotoTheme.of(SkinID(rawValue: skin) ?? SkinStore.defaultSkin) {
                     PhotoRemoteView(theme: theme)
-                } else if SkinID(rawValue: skin) == .plush {
-                    PlushRemoteView()
                 } else {
-                    WalnutRemoteView(snowy: SkinID(rawValue: skin) == .snowyRadio)
-                        .padding(.horizontal, 10)
-                        .padding(.top, 4)
-                        .padding(.bottom, 4)
+                    PlushRemoteView()
                 }
             }
                 .id(skin)

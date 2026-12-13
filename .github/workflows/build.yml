@@ -82,7 +82,7 @@ jobs:
           set +e
           out="$RUNNER_TEMP/previews"
           echo "OUT=$out" >> "$GITHUB_ENV"
-          designs="cyber synthwave cosmos marshmallow cartoon jungle oil zombie amp minimal brass plush woodRadio snowyRadio"
+          designs="cyber synthwave cosmos marshmallow cartoon jungle oil zombie amp minimal brass plush"
           photos="cyber synthwave cosmos marshmallow cartoon jungle oil zombie amp minimal brass"
           uk="-AppleLanguages (uk) -AppleLocale uk_UA"
           for dev in SE PRO; do
@@ -112,10 +112,10 @@ jobs:
             shot design_cyber        $uk -onboardingDone YES -screenshotScene design -skin cyber
             shot design_marshmallow  $uk -onboardingDone YES -screenshotScene design -skin marshmallow
             shot onboarding_0        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 0 -skin cyber
+            shot onboarding_0_light  $uk -onboardingDone NO -screenshotScene remote -onboardingPage 0 -skin cartoon
             shot onboarding_1        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 1 -skin synthwave
-            shot onboarding_1_light  $uk -onboardingDone NO -screenshotScene remote -onboardingPage 1 -skin cartoon
-            shot onboarding_4        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 4 -skin oil
-            shot onboarding_8        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 8 -skin minimal
+            shot onboarding_3        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 3 -skin oil
+            shot onboarding_7        $uk -onboardingDone NO -screenshotScene remote -onboardingPage 7 -skin minimal
             shot settings_cyber      $uk -onboardingDone YES -screenshotScene settings -skin cyber
             shot settings_marshmallow $uk -onboardingDone YES -screenshotScene settings -skin marshmallow
             shot settings_minimal    $uk -onboardingDone YES -screenshotScene settings -skin minimal
@@ -128,7 +128,7 @@ jobs:
             shot review_oil          $uk -onboardingDone YES -screenshotScene review -skin oil
             shot asleep_cosmos       $uk -onboardingDone YES -screenshotScene asleep -skin cosmos
             shot ru_remote_cyber -AppleLanguages "(ru)" -AppleLocale ru_RU -onboardingDone YES -screenshotScene remote -skin cyber
-            shot de_onboarding_1 -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone NO -screenshotScene remote -onboardingPage 1 -skin oil
+            shot de_onboarding_1 -AppleLanguages "(de)" -AppleLocale de_DE -onboardingDone NO -screenshotScene remote -onboardingPage 0 -skin oil
             shot en_remote_cartoon -AppleLanguages "(en)" -AppleLocale en_US -onboardingDone YES -screenshotScene remote -skin cartoon
           done
           ls -la "$out"/*

@@ -196,7 +196,6 @@ extension Palette {
 extension SkinID {
     var palette: Palette {
         switch self {
-        case .woodRadio, .snowyRadio: return .walnut
         case .plush: return .plush
         case .cyber: return .cyber
         case .brass: return .brass

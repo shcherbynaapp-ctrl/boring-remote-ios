@@ -6,7 +6,6 @@ struct OnboardingView: View {
     @State private var page = ScreenshotMode.isOn ? UserDefaults.standard.integer(forKey: "onboardingPage") : 0
 
     private let pages: [(title: String, text: String)] = [
-        (L("14 пультов в одном"), L("Управляйте телевизором с iPhone, а пульт выбирайте под настроение: неон, джунгли, космос, зомби и ещё десяток тем.")),
         (L("Выберите свой пульт"), L("Нажмите на тему, и всё приложение сразу переоденется. Поменять можно когда угодно кнопкой с палитрой на пульте.")),
         (L("Одна Wi-Fi сеть"), L("Телефон и телевизор должны быть подключены к одному роутеру. Разрешите доступ к локальной сети, когда iPhone спросит.")),
         (L("Сопряжение один раз"), L("На экране ТВ появится код из 6 символов. Введите его в приложении, и больше это не понадобится.")),
@@ -20,7 +19,6 @@ struct OnboardingView: View {
     /// Comments of the grumpy old remote, one per page.
     private let grumbles = [
         L("В моё время пульт был один, и тот под диваном."),
-        L("Четырнадцать пультов… А я один, и меня не ценят."),
         L("Wi-Fi… Раньше был провод, и всё работало."),
         L("Код? Раньше просто стучали по телевизору."),
         L("Ручку крутите аккуратно. Я старый."),
@@ -135,19 +133,34 @@ private struct OnboardingPage: View {
     @Binding var skin: String
 
     var body: some View {
-        VStack(spacing: 16) {
-            if index == 1 {
-                ThemeStrip(skin: $skin)
-                    .frame(minHeight: 150, maxHeight: 300)
-                    .padding(.top, 14)
-                    .opacity(active ? 1 : 0)
-                    .animation(.easeOut(duration: 0.4), value: active)
-                    .layoutPriority(1)
-            } else {
-                framedIllustration
+        if index == 0 {
+            // The first step: every design at once, in a grid. A tap puts it on.
+            VStack(spacing: 12) {
+                VStack(spacing: 6) {
+                    Text(title)
+                        .font(WFont.title(26))
+                        .foregroundStyle(Walnut.cream)
+                        .shadow(color: Palette.current.engrave, radius: 0, y: 2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.7)
+                    Text(text)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Walnut.label)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 22)
+                .padding(.top, 14)
+                ThemeGrid(skin: $skin)
             }
-            words
-            Spacer(minLength: 0)
+            .opacity(active ? 1 : 0)
+            .animation(.easeOut(duration: 0.35), value: active)
+        } else {
+            VStack(spacing: 16) {
+                framedIllustration
+                words
+                Spacer(minLength: 0)
+            }
         }
     }
 
@@ -205,13 +218,12 @@ private struct OnboardingPage: View {
 
     @ViewBuilder private var illustration: some View {
         switch index {
-        case 0: ThemeFan()
-        case 2: PokeTVScene().frame(width: 300, height: 220)
-        case 3: CodeIllustration()
-        case 4: DialIllustration()
-        case 5: SwipeIllustration()
-        case 6: AppsIllustration()
-        case 7: VolumeIllustration()
+        case 1: PokeTVScene().frame(width: 300, height: 220)
+        case 2: CodeIllustration()
+        case 3: DialIllustration()
+        case 4: SwipeIllustration()
+        case 5: AppsIllustration()
+        case 6: VolumeIllustration()
         default: SettingsIllustration()
         }
     }
@@ -219,71 +231,38 @@ private struct OnboardingPage: View {
 
 // MARK: - Illustrations (all driven by TimelineView so they loop forever)
 
-/// A fan of remotes that deals the next design to the front every couple of seconds.
-private struct ThemeFan: View {
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: Motion.reduced ? 3600 : 1.7)) { ctx in
-            let base = Int(ctx.date.timeIntervalSinceReferenceDate / 1.7)
-            FanCards(base: base)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-private struct FanCards: View {
-    let base: Int
-
-    var body: some View {
-        let all = SkinID.gallery
-        ZStack {
-            ForEach(-2...2, id: \.self) { slot in
-                let design = all[((base + slot) % all.count + all.count) % all.count]
-                let depth = CGFloat(abs(slot))
-                Image(design.thumbnail)
-                    .resizable()
-                    .aspectRatio(PhotoTheme.size.width / PhotoTheme.size.height, contentMode: .fit)
-                    .frame(height: 250 - depth * 38)
-                    .clipShape(RoundedRectangle(cornerRadius: 16 - depth * 2, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16 - depth * 2, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.45), radius: 10 - depth * 2, y: 6)
-                    .brightness(-0.12 * depth)
-                    .rotationEffect(.degrees(Double(slot) * 9), anchor: .bottom)
-                    .offset(x: CGFloat(slot) * 62, y: depth * 14)
-                    .zIndex(-Double(depth))
-                    .id(design)
-            }
-        }
-        .animation(.spring(response: 0.7, dampingFraction: 0.8), value: base)
-    }
-}
-
-/// All designs in a row: tap one and the whole app (this page too) puts it on.
-struct ThemeStrip: View {
+/// All designs in a grid that scrolls down: a tap puts the design on at once, and the whole
+/// app (this step too) changes its colours.
+struct ThemeGrid: View {
     @Binding var skin: String
 
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 4)
+
     var body: some View {
-        GeometryReader { geo in
-            let cardHeight = max(110, geo.size.height - 30)
-            let cardWidth = cardHeight * PhotoTheme.size.width / PhotoTheme.size.height
-            ScrollViewReader { reader in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 14) {
-                        ForEach(SkinID.gallery) { design in
-                            ThemeCard(design: design, selected: skin == design.rawValue, compact: true, current: skin) {
-                                guard skin != design.rawValue else { return }
-                                FeedbackEngine.shared.play(.toggle)
-                                AppAnalytics.log("onboarding_theme_" + design.rawValue)
-                                skin = design.rawValue
-                            }
-                            .frame(width: cardWidth)
-                            .id(design.rawValue)
+        ScrollViewReader { reader in
+            ScrollView(showsIndicators: false) {
+                LazyVGrid(columns: columns, spacing: 14) {
+                    ForEach(SkinID.gallery) { design in
+                        ThemeCard(design: design, selected: skin == design.rawValue, compact: true, current: skin) {
+                            guard skin != design.rawValue else { return }
+                            FeedbackEngine.shared.play(.toggle)
+                            AppAnalytics.log("onboarding_theme_" + design.rawValue)
+                            skin = design.rawValue
                         }
+                        .id(design.rawValue)
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 6)
                 }
-                .onAppear { reader.scrollTo(skin, anchor: .center) }
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
+            }
+            // The lower edge fades, so the next row is seen to go on below.
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9),
+                                         .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            .onAppear {
+                if SkinID.gallery.firstIndex(where: { $0.rawValue == skin }) ?? 0 >= 8 {
+                    reader.scrollTo(skin, anchor: .center)
+                }
             }
         }
     }

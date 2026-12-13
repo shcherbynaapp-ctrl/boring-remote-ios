@@ -4,8 +4,6 @@ import SwiftUI
 /// shapes, click sounds and vibration. New designs are added here and drawn by
 /// their own view in RootView.
 enum SkinID: String, CaseIterable, Identifiable {
-    case woodRadio
-    case snowyRadio
     case plush
     case cyber
     case brass
@@ -23,8 +21,6 @@ enum SkinID: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .woodRadio: return L("Орех")
-        case .snowyRadio: return L("Зимний орех")
         case .plush: return L("Плюш")
         case .cyber: return L("Кибер")
         case .brass: return L("Ламповый")
@@ -43,8 +39,6 @@ enum SkinID: String, CaseIterable, Identifiable {
     /// How boring this design is, shown in Settings and in the design picker.
     var boredom: String {
         switch self {
-        case .woodRadio: return L("Очень скучно")
-        case .snowyRadio: return L("Скучно до слёз")
         case .plush: return L("Мягко и скучно")
         case .cyber: return L("Скучно в будущем")
         case .brass: return L("Скучно, как у дедушки")
@@ -60,18 +54,15 @@ enum SkinID: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The order of the design picker and the onboarding gallery: the drawn photo themes
-    /// first, the walnut ones last.
-    static let gallery: [SkinID] = [.cyber, .synthwave, .cosmos, .marshmallow, .cartoon, .jungle, .oil,
-                                    .zombie, .amp, .minimal, .brass, .plush, .woodRadio, .snowyRadio]
+    /// The order of the design picker and the onboarding grid.
+    static let gallery: [SkinID] = [.cyber, .synthwave, .cosmos, .marshmallow, .cartoon, .jungle,
+                                    .oil, .zombie, .amp, .minimal, .brass, .plush]
 
     /// The small picture of the design for pickers and onboarding.
     var thumbnail: String {
         switch self {
-        case .woodRadio: return "ThemeWalnutThumb"
-        case .snowyRadio: return "ThemeWinterThumb"
         case .plush: return "ThemePlushThumb"
-        default: return PhotoTheme.of(self)?.thumbnail ?? "ThemeWalnutThumb"
+        default: return PhotoTheme.of(self)?.thumbnail ?? "ThemePlushThumb"
         }
     }
 }
@@ -79,11 +70,18 @@ enum SkinID: String, CaseIterable, Identifiable {
 /// Remembers the chosen skin. Views read it with @AppStorage(SkinStore.key).
 enum SkinStore {
     static let key = "skin"
-    static let defaultSkin = SkinID.woodRadio
+    static let defaultSkin = SkinID.cyber
 
     static var current: SkinID {
-        // The old "neon" skin is gone: fall back to walnut.
         SkinID(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? defaultSkin
+    }
+
+    /// Designs that are gone (neon, walnut, winter walnut) are replaced by the default one.
+    static func dropRemovedDesigns() {
+        let defaults = UserDefaults.standard
+        if let raw = defaults.string(forKey: key), SkinID(rawValue: raw) == nil {
+            defaults.set(defaultSkin.rawValue, forKey: key)
+        }
     }
 }
 
