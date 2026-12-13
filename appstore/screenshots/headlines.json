@@ -1,5 +1,5 @@
 {
- "_comment": "Headlines for App Store screenshots. One entry per App Store language: codes = App Store Connect locale codes (first accepted is used), ui = app language shown inside the phone, font = script, titles = 5 headlines, '|' = line break. Screens: remote, touchpad, more, pairing, devices.",
+ "_comment": "Headlines for App Store screenshots. One entry per App Store language: codes = App Store Connect locale codes (first accepted is used), ui = app language shown inside the phone, font = script, titles = 5 headlines, '|' = line break. Screens: remote (cyber), design gallery, remote (marshmallow), touchpad (cosmos), keyboard (oil).",
  "sets": [
   {
    "codes": [
@@ -9,10 +9,10 @@
    "font": "latin",
    "titles": [
     "Turn the Dial.|Feel the Click.",
+    "14 Remotes|in One App",
+    "Neon, Jungle, Zombies.|One Tap to Switch.",
     "A Touchpad|That Glides",
-    "Type to Search|on Your TV",
-    "One Code.|Paired for Good.",
-    "Switch TVs.|Free, No Ads."
+    "Type to Search|on Your TV"
    ]
   },
   {
@@ -23,10 +23,10 @@
    "font": "latin",
    "titles": [
     "Крутите колесо.|Чувствуйте щелчок.",
+    "14 пультов|в одном",
+    "Неон, джунгли, зомби.|Смена в одно касание.",
     "Тачпад,|который скользит",
-    "Поиск на ТВ|с клавиатуры",
-    "Один код.|И всё подключено.",
-    "Переключайте ТВ.|Бесплатно."
+    "Поиск на ТВ|с клавиатуры"
    ]
   },
   {
@@ -37,10 +37,10 @@
    "font": "latin",
    "titles": [
     "Крутіть колесо.|Відчуйте клац.",
+    "14 пультів|в одному",
+    "Неон, джунглі, зомбі.|Зміна одним дотиком.",
     "Тачпад,|що ковзає",
-    "Пошук на ТВ|з клавіатури",
-    "Один код.|І все підключено.",
-    "Перемикайте ТВ.|Безкоштовно."
+    "Пошук на ТВ|з клавіатури"
    ]
   },
   {
@@ -51,10 +51,10 @@
    "font": "latin",
    "titles": [
     "Gira la rueda.|Siente el clic.",
+    "14 mandos|en una app",
+    "Neón, jungla, zombis.|Cambia con un toque.",
     "Un touchpad|que se desliza",
-    "Busca en la TV|con el teclado",
-    "Un código.|Y listo.",
-    "Cambia de TV.|Gratis, sin anuncios."
+    "Busca en la TV|con el teclado"
    ]
   },
   {
@@ -65,10 +65,10 @@
    "font": "latin",
    "titles": [
     "Gira la perilla.|Siente el clic.",
+    "14 mandos|en una app",
+    "Neón, jungla, zombis.|Cambia con un toque.",
     "Un touchpad|que se desliza",
-    "Busca en la TV|con el teclado",
-    "Un código.|Y listo.",
-    "Cambia de TV.|Gratis, sin anuncios."
+    "Busca en la TV|con el teclado"
    ]
   },
   {
@@ -79,10 +79,10 @@
    "font": "latin",
    "titles": [
     "Gire o botão.|Sinta o clique.",
+    "14 controles|em um app",
+    "Neon, selva, zumbis.|Troque com um toque.",
     "Um touchpad|que desliza",
-    "Busque na TV|pelo teclado",
-    "Um código.|E pronto.",
-    "Troque de TV.|Grátis, sem anúncios."
+    "Busque na TV|pelo teclado"
    ]
   },
   {
@@ -93,10 +93,10 @@
    "font": "latin",
    "titles": [
     "Tournez la molette.|Sentez le clic.",
+    "14 télécommandes|en une",
+    "Néon, jungle, zombies.|Changez d'un geste.",
     "Un touchpad|tout en douceur",
-    "Cherchez sur la TV|au clavier",
-    "Un code.|C'est connecté.",
-    "Changez de TV.|Gratuit, sans pub."
+    "Cherchez sur la TV|au clavier"
    ]
   },
   {
@@ -107,10 +107,10 @@
    "font": "latin",
    "titles": [
     "Dreh am Rad.|Spür den Klick.",
+    "14 Fernbedienungen|in einer App",
+    "Neon, Dschungel, Zombies.|Wechsel mit einem Tipp.",
     "Ein Touchpad,|das gleitet",
-    "Auf dem TV suchen|per Tastatur",
-    "Ein Code.|Fertig verbunden.",
-    "TVs wechseln.|Gratis, ohne Werbung."
+    "Auf dem TV suchen|per Tastatur"
    ]
   },
   {
@@ -121,10 +121,10 @@
    "font": "latin",
    "titles": [
     "Gira la manopola.|Senti il clic.",
+    "14 telecomandi|in un'app",
+    "Neon, giungla, zombie.|Cambia con un tocco.",
     "Un touchpad|che scorre",
-    "Cerca sulla TV|con la tastiera",
-    "Un codice.|Ed è collegato.",
-    "Cambia TV.|Gratis, senza pubblicità."
+    "Cerca sulla TV|con la tastiera"
    ]
   },
   {
@@ -135,10 +135,10 @@
    "font": "latin",
    "titles": [
     "Düğmeyi çevir.|Tıkı hisset.",
+    "Bir uygulamada|14 kumanda",
+    "Neon, orman, zombi.|Tek dokunuşla değiştir.",
     "Akıcı bir|touchpad",
-    "Klavyeyle|TV'de ara",
-    "Tek kod.|Bağlantı tamam.",
-    "TV değiştir.|Ücretsiz, reklamsız."
+    "Klavyeyle|TV'de ara"
    ]
   },
   {
@@ -149,10 +149,10 @@
    "font": "cjk-jp",
    "titles": [
     "ダイヤルを回して|カチッと感じる",
+    "1つのアプリに|14のリモコン",
+    "ネオン、ジャングル、ゾンビ|ワンタップで切り替え",
     "なめらかな|タッチパッド",
-    "キーボードで|テレビを検索",
-    "コードひとつで|接続完了",
-    "テレビを切替|無料・広告なし"
+    "キーボードで|テレビを検索"
    ]
   },
   {
@@ -163,10 +163,10 @@
    "font": "latin",
    "titles": [
     "Turn the Dial.|Feel the Click.",
+    "14 Remotes|in One App",
+    "Neon, Jungle, Zombies.|One Tap to Switch.",
     "A Touchpad|That Glides",
-    "Type to Search|on Your TV",
-    "One Code.|Paired for Good.",
-    "Switch TVs.|Free, No Ads."
+    "Type to Search|on Your TV"
    ]
   },
   {
@@ -177,10 +177,10 @@
    "font": "latin",
    "titles": [
     "Turn the Dial.|Feel the Click.",
+    "14 Remotes|in One App",
+    "Neon, Jungle, Zombies.|One Tap to Switch.",
     "A Touchpad|That Glides",
-    "Type to Search|on Your TV",
-    "One Code.|Paired for Good.",
-    "Switch TVs.|Free, No Ads."
+    "Type to Search|on Your TV"
    ]
   },
   {
@@ -191,10 +191,10 @@
    "font": "latin",
    "titles": [
     "Turn the Dial.|Feel the Click.",
+    "14 Remotes|in One App",
+    "Neon, Jungle, Zombies.|One Tap to Switch.",
     "A Touchpad|That Glides",
-    "Type to Search|on Your TV",
-    "One Code.|Paired for Good.",
-    "Switch TVs.|Free, No Ads."
+    "Type to Search|on Your TV"
    ]
   },
   {
@@ -205,10 +205,10 @@
    "font": "latin",
    "titles": [
     "Tournez la molette.|Sentez le clic.",
+    "14 télécommandes|en une",
+    "Néon, jungle, zombies.|Changez d'un geste.",
     "Un touchpad|tout en douceur",
-    "Cherchez sur la TV|au clavier",
-    "Un code.|C'est connecté.",
-    "Changez de TV.|Gratuit, sans pub."
+    "Cherchez sur la TV|au clavier"
    ]
   },
   {
@@ -219,10 +219,10 @@
    "font": "latin",
    "titles": [
     "Rode o botão.|Sinta o clique.",
+    "14 comandos|numa app",
+    "Néon, selva, zombies.|Mude com um toque.",
     "Um touchpad|que desliza",
-    "Pesquise na TV|com o teclado",
-    "Um código.|E está feito.",
-    "Mude de TV.|Grátis, sem anúncios."
+    "Pesquise na TV|com o teclado"
    ]
   },
   {
@@ -233,10 +233,10 @@
    "font": "latin",
    "titles": [
     "Draai aan de knop.|Voel de klik.",
+    "14 afstandsbedieningen|in één app",
+    "Neon, jungle, zombies.|Wissel met één tik.",
     "Een touchpad|die glijdt",
-    "Zoeken op tv|met toetsenbord",
-    "Eén code.|Klaar.",
-    "Wissel van tv.|Gratis, geen reclame."
+    "Zoeken op tv|met toetsenbord"
    ]
   },
   {
@@ -247,10 +247,10 @@
    "font": "latin",
    "titles": [
     "Kręć pokrętłem.|Czuj klik.",
+    "14 pilotów|w jednej aplikacji",
+    "Neon, dżungla, zombie.|Zmiana jednym dotknięciem.",
     "Płynny|touchpad",
-    "Szukaj na TV|z klawiatury",
-    "Jeden kod.|I połączone.",
-    "Zmieniaj TV.|Za darmo, bez reklam."
+    "Szukaj na TV|z klawiatury"
    ]
   },
   {
@@ -261,10 +261,10 @@
    "font": "latin",
    "titles": [
     "Vrid på ratten.|Känn klicket.",
+    "14 fjärrkontroller|i en app",
+    "Neon, djungel, zombier.|Byt med ett tryck.",
     "En touchpad|som glider",
-    "Sök på tv:n|med tangentbord",
-    "En kod.|Klart.",
-    "Byt tv.|Gratis, utan reklam."
+    "Sök på tv:n|med tangentbord"
    ]
   },
   {
@@ -275,10 +275,10 @@
    "font": "latin",
    "titles": [
     "Drej på hjulet.|Mærk klikket.",
+    "14 fjernbetjeninger|i én app",
+    "Neon, jungle, zombier.|Skift med ét tryk.",
     "En touchpad,|der glider",
-    "Søg på tv'et|med tastatur",
-    "Én kode.|Færdig.",
-    "Skift tv.|Gratis, ingen reklamer."
+    "Søg på tv'et|med tastatur"
    ]
   },
   {
@@ -289,10 +289,10 @@
    "font": "latin",
    "titles": [
     "Vri på hjulet.|Kjenn klikket.",
+    "14 fjernkontroller|i én app",
+    "Neon, jungel, zombier.|Bytt med ett trykk.",
     "En touchpad|som glir",
-    "Søk på tv-en|med tastatur",
-    "Én kode.|Ferdig.",
-    "Bytt tv.|Gratis, uten reklame."
+    "Søk på tv-en|med tastatur"
    ]
   },
   {
@@ -303,10 +303,10 @@
    "font": "latin",
    "titles": [
     "Käännä nuppia.|Tunne naksahdus.",
+    "14 kaukosäädintä|yhdessä sovelluksessa",
+    "Neon, viidakko, zombit.|Vaihda yhdellä napautuksella.",
     "Liukuva|kosketuslevy",
-    "Hae TV:stä|näppäimistöllä",
-    "Yksi koodi.|Valmista.",
-    "Vaihda TV:tä.|Ilmainen."
+    "Hae TV:stä|näppäimistöllä"
    ]
   },
   {
@@ -317,10 +317,10 @@
    "font": "latin",
    "titles": [
     "Otočte kolečkem.|Ucítíte cvak.",
+    "14 ovladačů|v jedné aplikaci",
+    "Neon, džungle, zombie.|Změna jedním klepnutím.",
     "Plynulý|touchpad",
-    "Hledejte na TV|klávesnicí",
-    "Jeden kód.|A je spojeno.",
-    "Přepínejte TV.|Zdarma, bez reklam."
+    "Hledejte na TV|klávesnicí"
    ]
   },
   {
@@ -331,10 +331,10 @@
    "font": "latin",
    "titles": [
     "Rotește rotița.|Simte clicul.",
+    "14 telecomenzi|într-o aplicație",
+    "Neon, junglă, zombi.|Schimbi dintr-o atingere.",
     "Un touchpad|care alunecă",
-    "Caută pe TV|cu tastatura",
-    "Un singur cod.|Gata.",
-    "Schimbă TV-ul.|Gratuit, fără reclame."
+    "Caută pe TV|cu tastatura"
    ]
   },
   {
@@ -345,10 +345,10 @@
    "font": "latin",
    "titles": [
     "Tekerd a gombot.|Érezd a kattanást.",
+    "14 távirányító|egy appban",
+    "Neon, dzsungel, zombik.|Váltás egy koppintással.",
     "Sima|touchpad",
-    "Keresés a TV-n|billentyűzettel",
-    "Egy kód.|És kész.",
-    "Válts TV-t.|Ingyen, reklám nélkül."
+    "Keresés a TV-n|billentyűzettel"
    ]
   },
   {
@@ -359,10 +359,10 @@
    "font": "latin",
    "titles": [
     "Γύρνα τη ροδέλα.|Νιώσε το κλικ.",
+    "14 τηλεχειριστήρια|σε μία εφαρμογή",
+    "Νέον, ζούγκλα, ζόμπι.|Αλλαγή με ένα άγγιγμα.",
     "Touchpad|που γλιστράει",
-    "Αναζήτηση στην TV|με πληκτρολόγιο",
-    "Ένας κωδικός.|Έτοιμο.",
-    "Άλλαξε TV.|Δωρεάν."
+    "Αναζήτηση στην TV|με πληκτρολόγιο"
    ]
   },
   {
@@ -373,10 +373,10 @@
    "font": "cjk-kr",
    "titles": [
     "다이얼을 돌리면|딸깍",
+    "앱 하나에|리모컨 14개",
+    "네온, 정글, 좀비|탭 한 번으로 변경",
     "부드러운|터치패드",
-    "키보드로|TV 검색",
-    "코드 한 번으로|연결 끝",
-    "TV 전환|무료, 광고 없음"
+    "키보드로|TV 검색"
    ]
   },
   {
@@ -387,10 +387,10 @@
    "font": "cjk-sc",
    "titles": [
     "转动旋钮|感受咔哒",
+    "一个 App|十四种遥控器",
+    "霓虹、丛林、僵尸|一点就换",
     "顺滑的|触控板",
-    "用键盘|在电视上搜索",
-    "一个代码|即可连接",
-    "切换电视|免费无广告"
+    "用键盘|在电视上搜索"
    ]
   },
   {
@@ -401,10 +401,10 @@
    "font": "cjk-tc",
    "titles": [
     "轉動旋鈕|感受喀噠",
+    "一個 App|十四種遙控器",
+    "霓虹、叢林、殭屍|一點就換",
     "順滑的|觸控板",
-    "用鍵盤|在電視上搜尋",
-    "一組代碼|即可連線",
-    "切換電視|免費無廣告"
+    "用鍵盤|在電視上搜尋"
    ]
   },
   {
@@ -415,10 +415,10 @@
    "font": "latin",
    "titles": [
     "Xoay núm.|Cảm nhận tiếng tách.",
+    "14 điều khiển|trong một ứng dụng",
+    "Neon, rừng rậm, zombie.|Đổi chỉ một chạm.",
     "Touchpad|mượt mà",
-    "Tìm trên TV|bằng bàn phím",
-    "Một mã.|Kết nối xong.",
-    "Đổi TV.|Miễn phí."
+    "Tìm trên TV|bằng bàn phím"
    ]
   },
   {
@@ -429,10 +429,10 @@
    "font": "thai",
    "titles": [
     "หมุนปุ่ม|รู้สึกถึงคลิก",
+    "14 รีโมต|ในแอปเดียว",
+    "นีออน ป่า ซอมบี้|เปลี่ยนได้ในแตะเดียว",
     "ทัชแพด|ลื่นไหล",
-    "ค้นหาบนทีวี|ด้วยคีย์บอร์ด",
-    "รหัสเดียว|เชื่อมต่อเสร็จ",
-    "สลับทีวี|ฟรี ไม่มีโฆษณา"
+    "ค้นหาบนทีวี|ด้วยคีย์บอร์ด"
    ]
   },
   {
@@ -443,10 +443,10 @@
    "font": "latin",
    "titles": [
     "Putar kenopnya.|Rasakan kliknya.",
+    "14 remote|dalam satu app",
+    "Neon, hutan, zombi.|Ganti sekali ketuk.",
     "Touchpad|yang mulus",
-    "Cari di TV|dengan keyboard",
-    "Satu kode.|Langsung terhubung.",
-    "Ganti TV.|Gratis, tanpa iklan."
+    "Cari di TV|dengan keyboard"
    ]
   },
   {
@@ -457,10 +457,10 @@
    "font": "latin",
    "titles": [
     "Pusing tombol.|Rasai kliknya.",
+    "14 alat kawalan|dalam satu apl",
+    "Neon, hutan, zombi.|Tukar dengan satu ketikan.",
     "Touchpad|yang lancar",
-    "Cari di TV|dengan papan kekunci",
-    "Satu kod.|Terus bersambung.",
-    "Tukar TV.|Percuma, tiada iklan."
+    "Cari di TV|dengan papan kekunci"
    ]
   },
   {
@@ -471,10 +471,10 @@
    "font": "devanagari",
    "titles": [
     "नॉब घुमाएं।|क्लिक महसूस करें।",
+    "एक ऐप में|14 रिमोट",
+    "नियॉन, जंगल, ज़ॉम्बी।|एक टैप में बदलें।",
     "स्मूद|टचपैड",
-    "कीबोर्ड से|TV पर खोजें",
-    "एक कोड।|कनेक्शन तैयार।",
-    "TV बदलें।|मुफ़्त, बिना विज्ञापन।"
+    "कीबोर्ड से|TV पर खोजें"
    ]
   },
   {
@@ -486,10 +486,10 @@
    "font": "arabic",
    "titles": [
     "أدر القرص.|واشعر بالنقرة.",
+    "14 جهاز تحكم|في تطبيق واحد",
+    "نيون، أدغال، زومبي.|غيّر بلمسة واحدة.",
     "لوحة لمس|سلسة",
-    "ابحث في التلفاز|بلوحة المفاتيح",
-    "رمز واحد.|وتم الاتصال.",
-    "بدّل التلفاز.|مجانًا بلا إعلانات."
+    "ابحث في التلفاز|بلوحة المفاتيح"
    ]
   },
   {
@@ -500,10 +500,10 @@
    "font": "hebrew",
    "titles": [
     "סובבו את החוגה.|הרגישו את הקליק.",
+    "14 שלטים|באפליקציה אחת",
+    "ניאון, ג'ונגל, זומבים.|החלפה בנגיעה אחת.",
     "משטח מגע|חלק",
-    "חיפוש בטלוויזיה|במקלדת",
-    "קוד אחד.|ומחוברים.",
-    "מחליפים טלוויזיה.|חינם."
+    "חיפוש בטלוויזיה|במקלדת"
    ]
   },
   {
@@ -514,10 +514,10 @@
    "font": "latin",
    "titles": [
     "Otočte kolieskom.|Pocíťte cvak.",
+    "14 ovládačov|v jednej aplikácii",
+    "Neón, džungľa, zombie.|Zmena jedným ťuknutím.",
     "Plynulý|touchpad",
-    "Hľadajte v TV|klávesnicou",
-    "Jeden kód.|A je spojené.",
-    "Prepínajte TV.|Zadarmo, bez reklám."
+    "Hľadajte v TV|klávesnicou"
    ]
   },
   {
@@ -528,10 +528,10 @@
    "font": "latin",
    "titles": [
     "Okreni kotačić.|Osjeti klik.",
+    "14 daljinskih|u jednoj aplikaciji",
+    "Neon, džungla, zombiji.|Promjena jednim dodirom.",
     "Touchpad|koji klizi",
-    "Traži na TV-u|tipkovnicom",
-    "Jedan kod.|I spojeno.",
-    "Mijenjaj TV.|Besplatno, bez oglasa."
+    "Traži na TV-u|tipkovnicom"
    ]
   },
   {
@@ -542,10 +542,10 @@
    "font": "latin",
    "titles": [
     "Gira la roda.|Sent el clic.",
+    "14 comandaments|en una app",
+    "Neó, jungla, zombis.|Canvia amb un toc.",
     "Un touchpad|que llisca",
-    "Cerca a la TV|amb el teclat",
-    "Un codi.|I connectat.",
-    "Canvia de TV.|Gratis, sense anuncis."
+    "Cerca a la TV|amb el teclat"
    ]
   },
   {
@@ -557,10 +557,10 @@
    "font": "latin",
    "titles": [
     "Zavrti kolesce.|Začuti klik.",
+    "14 daljincev|v eni aplikaciji",
+    "Neon, džungla, zombiji.|Zamenjava z enim dotikom.",
     "Touchpad,|ki drsi",
-    "Iskanje na TV|s tipkovnico",
-    "Ena koda.|In povezano.",
-    "Menjaj TV.|Brezplačno, brez oglasov."
+    "Iskanje na TV|s tipkovnico"
    ]
   },
   {
@@ -573,10 +573,10 @@
    "font": "bengali",
    "titles": [
     "নব ঘোরান।|ক্লিক অনুভব করুন।",
+    "এক অ্যাপে|১৪টি রিমোট",
+    "নিয়ন, জঙ্গল, জম্বি।|এক ট্যাপে বদলান।",
     "মসৃণ|টাচপ্যাড",
-    "কিবোর্ডে|TV-তে খুঁজুন",
-    "একটি কোড।|সংযোগ শেষ।",
-    "TV বদলান।|ফ্রি, বিজ্ঞাপন নেই।"
+    "কিবোর্ডে|TV-তে খুঁজুন"
    ]
   },
   {
@@ -588,10 +588,10 @@
    "font": "gujarati",
    "titles": [
     "નૉબ ફેરવો.|ક્લિક અનુભવો.",
+    "એક એપમાં|14 રિમોટ",
+    "નિયોન, જંગલ, ઝોમ્બી.|એક ટેપમાં બદલો.",
     "સરળ|ટચપેડ",
-    "કીબોર્ડથી|TV પર શોધો",
-    "એક કોડ.|કનેક્શન તૈયાર.",
-    "TV બદલો.|મફત, જાહેરાત વગર."
+    "કીબોર્ડથી|TV પર શોધો"
    ]
   },
   {
@@ -603,10 +603,10 @@
    "font": "kannada",
    "titles": [
     "ನಾಬ್ ತಿರುಗಿಸಿ.|ಕ್ಲಿಕ್ ಅನುಭವಿಸಿ.",
+    "ಒಂದು ಆ್ಯಪ್‌ನಲ್ಲಿ|14 ರಿಮೋಟ್‌ಗಳು",
+    "ನಿಯಾನ್, ಕಾಡು, ಜೋಂಬಿ.|ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಬದಲಿಸಿ.",
     "ಸುಗಮ|ಟಚ್‌ಪ್ಯಾಡ್",
-    "ಕೀಬೋರ್ಡ್‌ನಿಂದ|TV ಯಲ್ಲಿ ಹುಡುಕಿ",
-    "ಒಂದೇ ಕೋಡ್.|ಸಂಪರ್ಕ ಸಿದ್ಧ.",
-    "TV ಬದಲಿಸಿ.|ಉಚಿತ."
+    "ಕೀಬೋರ್ಡ್‌ನಿಂದ|TV ಯಲ್ಲಿ ಹುಡುಕಿ"
    ]
   },
   {
@@ -618,10 +618,10 @@
    "font": "malayalam",
    "titles": [
     "നോബ് തിരിക്കൂ.|ക്ലിക്ക് അനുഭവിക്കൂ.",
+    "ഒരു ആപ്പിൽ|14 റിമോട്ടുകൾ",
+    "നിയോൺ, കാട്, സോംബി.|ഒറ്റ ടാപ്പിൽ മാറ്റൂ.",
     "സുഗമമായ|ടച്ച്പാഡ്",
-    "കീബോർഡ് വഴി|TV-യിൽ തിരയൂ",
-    "ഒരു കോഡ്.|കണക്റ്റായി.",
-    "TV മാറ്റൂ.|സൗജന്യം."
+    "കീബോർഡ് വഴി|TV-യിൽ തിരയൂ"
    ]
   },
   {
@@ -633,10 +633,10 @@
    "font": "devanagari",
    "titles": [
     "नॉब फिरवा.|क्लिक अनुभवा.",
+    "एका अ‍ॅपमध्ये|14 रिमोट",
+    "निऑन, जंगल, झोम्बी.|एका टॅपमध्ये बदला.",
     "सहज|टचपॅड",
-    "कीबोर्डने|TV वर शोधा",
-    "एक कोड.|कनेक्शन तयार.",
-    "TV बदला.|मोफत, जाहिराती नाहीत."
+    "कीबोर्डने|TV वर शोधा"
    ]
   },
   {
@@ -648,10 +648,10 @@
    "font": "oriya",
    "titles": [
     "ନବ୍ ବୁଲାନ୍ତୁ।|କ୍ଲିକ୍ ଅନୁଭବ କରନ୍ତୁ।",
+    "ଗୋଟିଏ ଆପରେ|14ଟି ରିମୋଟ",
+    "ନିୟନ, ଜଙ୍ଗଲ, ଜମ୍ବି।|ଗୋଟିଏ ଟ୍ୟାପରେ ବଦଳାନ୍ତୁ।",
     "ସହଜ|ଟଚ୍‌ପ୍ୟାଡ୍",
-    "କୀବୋର୍ଡରେ|TV ରେ ଖୋଜନ୍ତୁ",
-    "ଗୋଟିଏ କୋଡ୍।|ସଂଯୋଗ ପ୍ରସ୍ତୁତ।",
-    "TV ବଦଳାନ୍ତୁ।|ମାଗଣା।"
+    "କୀବୋର୍ଡରେ|TV ରେ ଖୋଜନ୍ତୁ"
    ]
   },
   {
@@ -663,10 +663,10 @@
    "font": "gurmukhi",
    "titles": [
     "ਨੌਬ ਘੁਮਾਓ।|ਕਲਿੱਕ ਮਹਿਸੂਸ ਕਰੋ।",
+    "ਇੱਕ ਐਪ ਵਿੱਚ|14 ਰਿਮੋਟ",
+    "ਨੀਓਨ, ਜੰਗਲ, ਜ਼ੌਂਬੀ।|ਇੱਕ ਟੈਪ ਨਾਲ ਬਦਲੋ।",
     "ਸੁਚੱਜਾ|ਟੱਚਪੈਡ",
-    "ਕੀਬੋਰਡ ਨਾਲ|TV 'ਤੇ ਖੋਜੋ",
-    "ਇੱਕ ਕੋਡ।|ਕਨੈਕਸ਼ਨ ਤਿਆਰ।",
-    "TV ਬਦਲੋ।|ਮੁਫ਼ਤ।"
+    "ਕੀਬੋਰਡ ਨਾਲ|TV 'ਤੇ ਖੋਜੋ"
    ]
   },
   {
@@ -678,10 +678,10 @@
    "font": "tamil",
    "titles": [
     "நாபை சுழற்றுங்கள்.|கிளிக்கை உணருங்கள்.",
+    "ஒரே ஆப்பில்|14 ரிமோட்கள்",
+    "நியான், காடு, ஜாம்பி.|ஒரே தட்டலில் மாற்றுங்கள்.",
     "மென்மையான|டச்பேட்",
-    "கீபோர்டில்|TV-யில் தேடுங்கள்",
-    "ஒரே குறியீடு.|இணைப்பு தயார்.",
-    "TV-ஐ மாற்றுங்கள்.|இலவசம்."
+    "கீபோர்டில்|TV-யில் தேடுங்கள்"
    ]
   },
   {
@@ -693,10 +693,10 @@
    "font": "telugu",
    "titles": [
     "నాబ్ తిప్పండి.|క్లిక్ అనుభవించండి.",
+    "ఒక్క యాప్‌లో|14 రిమోట్‌లు",
+    "నియాన్, అడవి, జాంబీ.|ఒక్క ట్యాప్‌తో మార్చండి.",
     "సాఫీగా|టచ్‌ప్యాడ్",
-    "కీబోర్డ్‌తో|TVలో వెతకండి",
-    "ఒకే కోడ్.|కనెక్ట్ అయింది.",
-    "TV మార్చండి.|ఉచితం."
+    "కీబోర్డ్‌తో|TVలో వెతకండి"
    ]
   },
   {
@@ -709,10 +709,10 @@
    "font": "arabic",
    "titles": [
     "نوب گھمائیں۔|کلک محسوس کریں۔",
+    "ایک ایپ میں|14 ریموٹ",
+    "نیون، جنگل، زومبی۔|ایک ٹیپ میں بدلیں۔",
     "ہموار|ٹچ پیڈ",
-    "کی بورڈ سے|TV پر تلاش کریں",
-    "ایک کوڈ۔|کنکشن تیار۔",
-    "TV بدلیں۔|مفت، بغیر اشتہارات۔"
+    "کی بورڈ سے|TV پر تلاش کریں"
    ]
   }
  ]
